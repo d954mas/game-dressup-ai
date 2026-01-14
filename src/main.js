@@ -8,9 +8,6 @@ const likesLabel = document.querySelector("#likes-label .like-text");
 const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
-const rateLabel = rateButton.querySelector("span");
-const unlockProgressBar = document.getElementById("unlock-progress-bar");
-const unlockProgressLabel = document.getElementById("unlock-progress-label");
 const rateModal = document.getElementById("rate-modal");
 const rateAward = document.getElementById("rate-award");
 const rateTotal = document.getElementById("rate-total");
@@ -470,7 +467,7 @@ function updateCooldownUI() {
   rateButton.style.setProperty("--rate-fill", Math.min(Math.max(progress, 0), 1));
   if (remaining > 0) {
     const seconds = Math.ceil(remaining / 1000);
-    rateLabel.textContent = `Rate in ${seconds}s`;
+    rateButton.setAttribute("aria-label", `Rate in ${seconds}s`);
     rateButton.classList.add("is-disabled");
     rateButton.classList.remove("is-ready");
     rateButton.disabled = true;
@@ -488,7 +485,7 @@ function updateCooldownUI() {
 
 function setRateReady() {
   rateButton.style.setProperty("--rate-fill", 1);
-  rateLabel.textContent = "Rate";
+  rateButton.setAttribute("aria-label", "Rate");
   updateRateAvailability();
 }
 
@@ -509,7 +506,7 @@ function updateRateAvailability() {
     return;
   }
   rateButton.style.setProperty("--rate-fill", 1);
-  rateLabel.textContent = "Rate";
+  rateButton.setAttribute("aria-label", "Rate");
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
   rateButton.classList.add("is-ready");
@@ -616,13 +613,8 @@ function maybeShowTutorial() {
 function updateUnlockProgress() {
   const nextThreshold = getNextThreshold();
   if (!nextThreshold) {
-    unlockProgressBar.style.setProperty("--unlock-progress", 1);
-    unlockProgressLabel.textContent = "MAX";
     return;
   }
-  const progress = Math.min(state.likes / nextThreshold, 1);
-  unlockProgressBar.style.setProperty("--unlock-progress", progress);
-  unlockProgressLabel.textContent = `${nextThreshold}`;
 }
 
 function getNextThreshold() {
