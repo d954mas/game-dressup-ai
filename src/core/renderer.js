@@ -99,4 +99,48 @@ export class Renderer {
 
     this.ctx.restore();
   }
+
+  drawToCanvas(items, options = {}, targetCanvas) {
+    if (!targetCanvas) {
+      return;
+    }
+    const ctx = targetCanvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+    const scale = targetCanvas.width / this.designSize;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const breathScale = options.breathScale || 1;
+    const squashX = options.squashX || 1;
+    const squashY = options.squashY || 1;
+    const rotate = options.rotate || 0;
+    ctx.save();
+    ctx.translate(this.origin.x, this.origin.y);
+    ctx.scale(breathScale * squashX, breathScale * squashY);
+    if (rotate) {
+      ctx.rotate(rotate);
+    }
+    ctx.translate(-this.origin.x, -this.origin.y);
+
+    const sorted = [...items].filter(Boolean).sort((a, b) => (a.z || 0) - (b.z || 0));
+    for (const item of sorted) {
+      if (!item.src) {
+        continue;
+      }
+      const image = this.images.get(item.src);
+      if (!image) {
+        continue;
+      }
+      const pivot = item.pivot || this.origin;
+      const offset = item.offset || { x: 0, y: 0 };
+      const drawX = this.origin.x - pivot.x + offset.x;
+      const drawY = this.origin.y - pivot.y + offset.y;
+      ctx.drawImage(image, drawX, drawY);
+    }
+
+    ctx.restore();
+  }
 }
