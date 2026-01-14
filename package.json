@@ -1,0 +1,21 @@
+{
+  "name": "marshmallow-dressup-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs --mode=prod",
+    "build:prod": "node build.mjs --mode=prod",
+    "build:dev": "node build.mjs --mode=dev",
+    "dev": "live-server --port=8000 --wait=100 --open=/",
+    "dev:build": "chokidar \"index.html\" \"styles.css\" \"src/**/*\" \"assets/**/*\" -c \"node build.mjs --mode=dev\""
+  },
+  "devDependencies": {
+    "archiver": "^6.0.2",
+    "clean-css": "^5.3.3",
+    "chokidar-cli": "^3.0.0",
+    "html-minifier-terser": "^7.2.0",
+    "live-server": "^1.2.2",
+    "terser": "^5.30.3"
+  }
+}

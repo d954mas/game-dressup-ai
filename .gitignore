@@ -1,0 +1,15 @@
+# Build output
+/build/
+
+# Node
+/node_modules/
+
+# Archives
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
