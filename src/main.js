@@ -1,4 +1,5 @@
 import { Renderer } from "./core/renderer.js";
+import { createPokiSdk } from "./core/poki.js";
 import { loadJson } from "./core/utils.js";
 
 const canvas = document.getElementById("scene");
@@ -26,11 +27,14 @@ const items = itemsData.items;
 const itemById = new Map(items.map((item) => [item.id, item]));
 
 const renderer = new Renderer(canvas, config);
+const poki = createPokiSdk();
 const state = initState();
 let renderQueued = false;
 let cooldownTimer = null;
 let currentEquippedItems = getEquippedItems();
 let animationId = null;
+let inputsDisabled = false;
+let hasGameplayStarted = false;
 
 buildCategoryBar();
 setSelectedCategory(state.selectedCategory || config.categories[0].id);
@@ -38,6 +42,20 @@ updateUI();
 await renderer.preload(currentEquippedItems);
 startBreathing();
 restoreCooldown();
+poki.ready.catch(() => {});
+
+window.addEventListener("keydown", (event) => {
+  if (["ArrowDown", "ArrowUp", " "].includes(event.key)) {
+    event.preventDefault();
+  }
+});
+window.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+  },
+  { passive: false }
+);
 
 window.addEventListener("resize", () => queueRender());
 
@@ -45,6 +63,8 @@ rateButton.addEventListener("click", () => {
   if (rateButton.classList.contains("is-disabled")) {
     return;
   }
+  ensureGameplayStart();
+  poki.gameplayStop();
   const award = calculateLikesAward();
   state.likes += award;
   lastAward.textContent = `Last award: +${award}`;
@@ -62,6 +82,7 @@ nextThemeButton.addEventListener("click", () => {
   state.theme = pickNextTheme();
   updateUI();
   saveState();
+  poki.gameplayStart();
 });
 
 rateButton.addEventListener("animationend", () => {
@@ -127,6 +148,7 @@ function buildCategoryBar() {
 
 function setSelectedCategory(categoryId) {
   state.selectedCategory = categoryId;
+  ensureGameplayStart();
   for (const button of categoryBar.querySelectorAll("button")) {
     button.classList.toggle("is-active", button.dataset.category === categoryId);
   }
@@ -209,6 +231,7 @@ function equipSingle(itemId, categoryId) {
     return;
   }
 
+  ensureGameplayStart();
   state.equipped[categoryId] = itemId;
   rerenderScene();
   renderItemGrid(categoryId);
@@ -218,6 +241,7 @@ function equipSingle(itemId, categoryId) {
 function toggleAccessory(itemId, categoryId) {
   const current = state.equipped[categoryId] || [];
   const index = current.indexOf(itemId);
+  ensureGameplayStart();
   if (index >= 0) {
     current.splice(index, 1);
   } else {
@@ -413,6 +437,43 @@ function setRateReady() {
   rateLabel.textContent = "Rate";
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
+}
+
+function setInputsDisabled(disabled) {
+  inputsDisabled = disabled;
+  document.body.classList.toggle("is-input-disabled", disabled);
+}
+
+function ensureGameplayStart() {
+  if (!hasGameplayStarted) {
+    hasGameplayStarted = true;
+    poki.gameplayStart();
+  }
+}
+
+export async function runCommercialBreak() {
+  if (inputsDisabled) {
+    return;
+  }
+  poki.gameplayStop();
+  setInputsDisabled(true);
+  await poki.commercialBreak(() => {
+    setInputsDisabled(true);
+  });
+  setInputsDisabled(false);
+  poki.gameplayStart();
+}
+
+export async function runRewardedBreak() {
+  if (inputsDisabled) {
+    return false;
+  }
+  poki.gameplayStop();
+  setInputsDisabled(true);
+  const success = await poki.rewardedBreak();
+  setInputsDisabled(false);
+  poki.gameplayStart();
+  return success;
 }
 
 function startBreathing() {

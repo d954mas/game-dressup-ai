@@ -19,6 +19,16 @@ body {
   color: #473b3b;
 }
 
+body.is-input-disabled #controls,
+body.is-input-disabled #rate-panel,
+body.is-input-disabled #category-bar,
+body.is-input-disabled #item-grid,
+body.is-input-disabled #rate-modal {
+  pointer-events: none;
+  filter: grayscale(0.2);
+  opacity: 0.8;
+}
+
 #app {
   height: 100dvh;
   display: grid;
