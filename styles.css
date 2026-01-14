@@ -393,3 +393,36 @@ body.is-input-disabled #rate-modal {
     width: min(92vw, 820px);
   }
 }
+
+@media (orientation: landscape) and (min-width: 900px) {
+  #app {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    grid-template-rows: auto;
+    grid-template-areas: "scene controls";
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+    gap: 12px 20px;
+  }
+
+  #scene-wrap {
+    grid-area: scene;
+    width: min(72vh, 62vw, 640px);
+  }
+
+  #controls {
+    grid-area: controls;
+    width: min(38vw, 420px);
+    height: min(72vh, 640px);
+    align-self: center;
+  }
+
+  #category-bar {
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  }
+
+  .item-card img {
+    width: 52px;
+    height: 52px;
+  }
+}
