@@ -9,7 +9,6 @@ const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
 const rateLabel = rateButton.querySelector("span");
-const lastAward = document.getElementById("last-award");
 const rateModal = document.getElementById("rate-modal");
 const rateAward = document.getElementById("rate-award");
 const rateTotal = document.getElementById("rate-total");
@@ -68,7 +67,6 @@ rateButton.addEventListener("click", () => {
   poki.gameplayStop();
   const award = calculateLikesAward();
   state.likes += award;
-  lastAward.textContent = `Last award: +${award}`;
   unlockItems();
   updateUI();
   saveState();
@@ -384,6 +382,7 @@ function openRateModal(award) {
   rateTotal.textContent = `Total: ${state.likes}`;
   rateModal.classList.remove("is-hidden");
   rateButton.classList.add("is-disabled", "rate-pulse");
+  rateButton.classList.remove("is-ready");
   rateButton.disabled = true;
 }
 
@@ -428,6 +427,7 @@ function updateCooldownUI() {
     const seconds = Math.ceil(remaining / 1000);
     rateLabel.textContent = `Rate in ${seconds}s`;
     rateButton.classList.add("is-disabled");
+    rateButton.classList.remove("is-ready");
     rateButton.disabled = true;
   } else {
     state.cooldownEnd = null;
@@ -446,6 +446,7 @@ function setRateReady() {
   rateLabel.textContent = "Rate";
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
+  rateButton.classList.add("is-ready");
 }
 
 function setInputsDisabled(disabled) {
