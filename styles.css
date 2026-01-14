@@ -1170,6 +1170,7 @@ body.is-input-disabled #rate-modal {
     height: 100%;
     grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
     gap: var(--item-gap);
+    max-height: none;
   }
 
   .item-card img {
