@@ -17,7 +17,8 @@ const nextThemeButton = document.getElementById("next-theme-btn");
 const particleLayer = document.getElementById("particle-layer");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
-const RATE_COOLDOWN_MS = 30000;
+const RATE_COOLDOWN_DEFAULT_MS = 30000;
+const RATE_COOLDOWN_EARLY_MS = 15000;
 
 const config = await loadJson("./src/data/config.json");
 const itemsData = await loadJson("./src/data/items.json");
@@ -109,7 +110,8 @@ function initState() {
     equipped,
     theme,
     selectedCategory: stored?.selectedCategory || config.categories[0].id,
-    cooldownEnd: stored?.cooldownEnd || null
+    cooldownEnd: stored?.cooldownEnd || null,
+    cooldownDuration: stored?.cooldownDuration || null
   };
 }
 
@@ -370,7 +372,8 @@ function saveState() {
     equipped: state.equipped,
     themeId: state.theme?.id || null,
     selectedCategory: state.selectedCategory,
-    cooldownEnd: state.cooldownEnd
+    cooldownEnd: state.cooldownEnd,
+    cooldownDuration: state.cooldownDuration || null
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -389,7 +392,9 @@ function closeRateModal() {
 }
 
 function startCooldown() {
-  state.cooldownEnd = Date.now() + RATE_COOLDOWN_MS;
+  const cooldownMs = state.likes < 100 ? RATE_COOLDOWN_EARLY_MS : RATE_COOLDOWN_DEFAULT_MS;
+  state.cooldownEnd = Date.now() + cooldownMs;
+  state.cooldownDuration = cooldownMs;
   saveState();
   updateCooldownUI();
   if (cooldownTimer) {
@@ -403,6 +408,7 @@ function restoreCooldown() {
     updateCooldownUI();
     cooldownTimer = setInterval(updateCooldownUI, 250);
   } else {
+    state.cooldownDuration = null;
     state.cooldownEnd = null;
     setRateReady();
   }
@@ -414,7 +420,8 @@ function updateCooldownUI() {
     return;
   }
   const remaining = Math.max(0, state.cooldownEnd - Date.now());
-  const progress = 1 - remaining / RATE_COOLDOWN_MS;
+  const duration = state.cooldownDuration || RATE_COOLDOWN_DEFAULT_MS;
+  const progress = 1 - remaining / duration;
   rateButton.style.setProperty("--rate-fill", Math.min(Math.max(progress, 0), 1));
   if (remaining > 0) {
     const seconds = Math.ceil(remaining / 1000);
@@ -423,6 +430,7 @@ function updateCooldownUI() {
     rateButton.disabled = true;
   } else {
     state.cooldownEnd = null;
+    state.cooldownDuration = null;
     saveState();
     setRateReady();
     if (cooldownTimer) {
