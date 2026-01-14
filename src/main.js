@@ -9,11 +9,18 @@ const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
 const rateLabel = rateButton.querySelector("span");
+const rateHint = document.getElementById("rate-hint");
+const unlockProgressBar = document.getElementById("unlock-progress-bar");
+const unlockProgressLabel = document.getElementById("unlock-progress-label");
 const rateModal = document.getElementById("rate-modal");
 const rateAward = document.getElementById("rate-award");
 const rateTotal = document.getElementById("rate-total");
+const unlockedList = document.getElementById("unlocked-list");
+const nextUnlocks = document.getElementById("next-unlocks");
 const nextThemeButton = document.getElementById("next-theme-btn");
 const particleLayer = document.getElementById("particle-layer");
+const tutorialHint = document.getElementById("tutorial-hint");
+const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
 const RATE_COOLDOWN_DEFAULT_MS = 30000;
@@ -43,6 +50,13 @@ await renderer.preload(currentEquippedItems);
 startBreathing();
 restoreCooldown();
 poki.ready.catch(() => {});
+maybeShowTutorial();
+
+window.addEventListener("resize", () => {
+  queueRender();
+  positionTutorialHint();
+});
+window.addEventListener("orientationchange", () => positionTutorialHint());
 
 window.addEventListener("keydown", (event) => {
   if (["ArrowDown", "ArrowUp", " "].includes(event.key)) {
@@ -67,13 +81,15 @@ rateButton.addEventListener("click", () => {
   poki.gameplayStop();
   const award = calculateLikesAward();
   state.likes += award;
-  unlockItems();
+  const newlyUnlocked = unlockItems();
   updateUI();
   saveState();
-  openRateModal(award);
+  openRateModal(award, newlyUnlocked);
   startCooldown();
   burstHearts(award);
+  burstStars(award);
   popLikes();
+  completeTutorial();
 });
 
 nextThemeButton.addEventListener("click", () => {
@@ -109,7 +125,9 @@ function initState() {
     theme,
     selectedCategory: stored?.selectedCategory || config.categories[0].id,
     cooldownEnd: stored?.cooldownEnd || null,
-    cooldownDuration: stored?.cooldownDuration || null
+    cooldownDuration: stored?.cooldownDuration || null,
+  tutorialSeen: stored?.tutorialSeen || false,
+  tutorialStep: stored?.tutorialStep || "select"
   };
 }
 
@@ -238,6 +256,7 @@ function equipSingle(itemId, categoryId) {
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
+  advanceTutorialAfterItem();
 }
 
 function toggleAccessory(itemId, categoryId) {
@@ -253,6 +272,7 @@ function toggleAccessory(itemId, categoryId) {
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
+  advanceTutorialAfterItem();
 }
 
 function rerenderScene() {
@@ -314,18 +334,22 @@ function matchesTags(itemTags, themeTags) {
 }
 
 function unlockItems() {
+  const newlyUnlocked = [];
   for (const item of items) {
     const threshold = item.unlock?.likes ?? 0;
-    if (state.likes >= threshold) {
+    if (state.likes >= threshold && !state.unlocked.has(item.id)) {
       state.unlocked.add(item.id);
+      newlyUnlocked.push(item);
     }
   }
+  return newlyUnlocked;
 }
 
 function updateUI() {
   likesLabel.textContent = `Likes: ${state.likes}`;
   themeLabel.textContent = `Theme: ${state.theme?.label || "-"}`;
   renderItemGrid(state.selectedCategory);
+  updateUnlockProgress();
 }
 
 function pickThemeById(themeId) {
@@ -372,18 +396,21 @@ function saveState() {
     themeId: state.theme?.id || null,
     selectedCategory: state.selectedCategory,
     cooldownEnd: state.cooldownEnd,
-    cooldownDuration: state.cooldownDuration || null
+    cooldownDuration: state.cooldownDuration || null,
+    tutorialSeen: state.tutorialSeen,
+    tutorialStep: state.tutorialStep
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
 
-function openRateModal(award) {
+function openRateModal(award, newlyUnlocked) {
   rateAward.textContent = `+${award} likes`;
   rateTotal.textContent = `Total: ${state.likes}`;
   rateModal.classList.remove("is-hidden");
   rateButton.classList.add("is-disabled", "rate-pulse");
   rateButton.classList.remove("is-ready");
   rateButton.disabled = true;
+  renderModalUnlocks(newlyUnlocked);
 }
 
 function closeRateModal() {
@@ -426,6 +453,7 @@ function updateCooldownUI() {
   if (remaining > 0) {
     const seconds = Math.ceil(remaining / 1000);
     rateLabel.textContent = `Rate in ${seconds}s`;
+    rateHint.textContent = "Wait...";
     rateButton.classList.add("is-disabled");
     rateButton.classList.remove("is-ready");
     rateButton.disabled = true;
@@ -444,6 +472,7 @@ function updateCooldownUI() {
 function setRateReady() {
   rateButton.style.setProperty("--rate-fill", 1);
   rateLabel.textContent = "Rate";
+  rateHint.textContent = "Get likes!";
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
   rateButton.classList.add("is-ready");
@@ -459,6 +488,146 @@ function ensureGameplayStart() {
     hasGameplayStarted = true;
     poki.gameplayStart();
   }
+}
+
+function advanceTutorialAfterItem() {
+  if (state.tutorialSeen || state.tutorialStep !== "select") {
+    return;
+  }
+  state.tutorialStep = "rate";
+  saveState();
+  updateTutorialContent();
+  positionTutorialHint();
+}
+
+function completeTutorial() {
+  if (state.tutorialSeen) {
+    return;
+  }
+  state.tutorialSeen = true;
+  saveState();
+  tutorialHint.classList.add("is-hidden");
+}
+
+function updateTutorialContent() {
+  if (state.tutorialStep === "rate") {
+    tutorialBubble.textContent = "Press Rate to get likes!";
+    tutorialHint.dataset.pos = "top";
+    return;
+  }
+  tutorialBubble.textContent = "Pick any item to start!";
+  tutorialHint.dataset.pos = "bottom";
+}
+
+function positionTutorialHint() {
+  if (state.tutorialSeen) {
+    tutorialHint.classList.add("is-hidden");
+    return;
+  }
+  const target = state.tutorialStep === "rate" ? rateButton : itemGrid;
+  if (!target) {
+    return;
+  }
+  const rect = target.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = state.tutorialStep === "rate" ? rect.top - 10 : rect.bottom + 10;
+  tutorialHint.style.left = `${x}px`;
+  tutorialHint.style.top = `${y}px`;
+}
+
+function maybeShowTutorial() {
+  if (state.tutorialSeen) {
+    return;
+  }
+  tutorialHint.classList.remove("is-hidden");
+  updateTutorialContent();
+  requestAnimationFrame(() => positionTutorialHint());
+  localStorage.removeItem("marshmallow_tutorial_seen");
+}
+
+function updateUnlockProgress() {
+  const nextThreshold = getNextThreshold();
+  if (!nextThreshold) {
+    unlockProgressBar.style.setProperty("--unlock-progress", 1);
+    unlockProgressLabel.textContent = "All unlocked";
+    return;
+  }
+  const progress = Math.min(state.likes / nextThreshold, 1);
+  unlockProgressBar.style.setProperty("--unlock-progress", progress);
+  unlockProgressLabel.textContent = `Next: ${nextThreshold}`;
+}
+
+function getNextThreshold() {
+  let next = null;
+  for (const item of items) {
+    const threshold = item.unlock?.likes ?? 0;
+    if (threshold > state.likes) {
+      if (next === null || threshold < next) {
+        next = threshold;
+      }
+    }
+  }
+  return next;
+}
+
+function renderModalUnlocks(newlyUnlocked) {
+  unlockedList.innerHTML = "";
+  nextUnlocks.innerHTML = "";
+
+  if (!newlyUnlocked.length) {
+    unlockedList.textContent = "No new items yet.";
+  } else {
+    renderItemCards(unlockedList, newlyUnlocked);
+  }
+
+  const nextGroups = getNextUnlockGroups(2);
+  if (!nextGroups.length) {
+    nextUnlocks.textContent = "All items unlocked!";
+  } else {
+    for (const group of nextGroups) {
+      const tag = document.createElement("div");
+      tag.className = "modal-item unlock-tag";
+      tag.textContent = `Unlocks at ${group.threshold}`;
+      nextUnlocks.appendChild(tag);
+      renderItemCards(nextUnlocks, group.items);
+    }
+  }
+}
+
+function renderItemCards(container, list) {
+  for (const item of list) {
+    if (!item.src) {
+      continue;
+    }
+    const card = document.createElement("div");
+    card.className = "modal-item";
+    const img = document.createElement("img");
+    img.src = item.icon || item.src;
+    img.alt = item.id;
+    const label = document.createElement("div");
+    label.textContent = item.id.replace(/_/g, " ");
+    card.appendChild(img);
+    card.appendChild(label);
+    container.appendChild(card);
+  }
+}
+
+function getNextUnlockGroups(limit) {
+  const thresholds = new Map();
+  for (const item of items) {
+    const threshold = item.unlock?.likes ?? 0;
+    if (threshold > state.likes) {
+      if (!thresholds.has(threshold)) {
+        thresholds.set(threshold, []);
+      }
+      thresholds.get(threshold).push(item);
+    }
+  }
+  const sorted = [...thresholds.entries()].sort((a, b) => a[0] - b[0]);
+  return sorted.slice(0, limit).map(([threshold, groupItems]) => ({
+    threshold,
+    items: groupItems
+  }));
 }
 
 export async function runCommercialBreak() {
@@ -528,6 +697,34 @@ function burstHearts(award) {
 
     heart.addEventListener("animationend", () => {
       heart.remove();
+    });
+  }
+}
+
+function burstStars(award) {
+  const rect = rateButton.getBoundingClientRect();
+  const containerRect = particleLayer.getBoundingClientRect();
+  const originX = rect.left + rect.width / 2 - containerRect.left;
+  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const count = Math.min(14, 4 + Math.floor(award / 3));
+
+  for (let i = 0; i < count; i += 1) {
+    const star = document.createElement("div");
+    star.className = "star-particle";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 30 + Math.random() * 50;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 20;
+    const rot = (Math.random() * 40 - 20).toFixed(1);
+    star.style.left = `${originX}px`;
+    star.style.top = `${originY}px`;
+    star.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+    star.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+    star.style.setProperty("--rot", `${rot}deg`);
+    particleLayer.appendChild(star);
+
+    star.addEventListener("animationend", () => {
+      star.remove();
     });
   }
 }
