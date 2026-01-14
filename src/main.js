@@ -9,12 +9,22 @@ const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
 const rateModal = document.getElementById("rate-modal");
-const rateAward = document.getElementById("rate-award");
-const rateTotal = document.getElementById("rate-total");
 const unlockedList = document.getElementById("unlocked-list");
 const nextUnlocks = document.getElementById("next-unlocks");
+const newUnlocksLabel = document.getElementById("new-unlocks-label");
+const nextUnlocksLabel = document.getElementById("next-unlocks-label");
 const nextThemeButton = document.getElementById("next-theme-btn");
 const particleLayer = document.getElementById("particle-layer");
+const battleStatus = document.getElementById("battle-status");
+const battleGrid = document.getElementById("battle-grid");
+const battlePlayerSlot = document.getElementById("battle-player-slot");
+const battleOpponentSlot = document.getElementById("battle-opponent-slot");
+const battlePlayer = document.getElementById("battle-player");
+const battleOpponent = document.getElementById("battle-opponent");
+const battlePlayerScore = document.getElementById("battle-player-score");
+const battleOpponentScore = document.getElementById("battle-opponent-score");
+const battleResult = document.getElementById("battle-result");
+const battleUnlocks = document.getElementById("battle-unlocks");
 const tutorialHint = document.getElementById("tutorial-hint");
 const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
 
@@ -38,6 +48,7 @@ let currentEquippedItems = getEquippedItems();
 let animationId = null;
 let inputsDisabled = false;
 let hasGameplayStarted = false;
+let battleTimers = [];
 
 buildCategoryBar();
 setSelectedCategory(state.selectedCategory || config.categories[0].id);
@@ -125,7 +136,8 @@ function initState() {
     cooldownDuration: stored?.cooldownDuration || null,
     tutorialSeen: stored?.tutorialSeen || false,
     tutorialStep: stored?.tutorialStep || "select",
-    lastRated: stored?.lastRated || normalizeEquipped(equipped)
+    lastRated: stored?.lastRated || normalizeEquipped(equipped),
+    usedItems: new Set(stored?.usedItems || [])
   };
 }
 
@@ -205,6 +217,7 @@ function renderItemGrid(categoryId) {
 
     const isUnlocked = state.unlocked.has(item.id);
     const isActive = isItemEquipped(category, item.id);
+    const isNew = isUnlocked && !state.usedItems.has(item.id) && item.id !== category.noneItemId;
 
     if (isActive) {
       button.classList.add("is-active");
@@ -225,6 +238,13 @@ function renderItemGrid(categoryId) {
 
     button.appendChild(image);
     button.appendChild(label);
+
+    if (isNew) {
+      const tag = document.createElement("div");
+      tag.className = "new-tag";
+      tag.textContent = "NEW";
+      button.appendChild(tag);
+    }
 
     button.addEventListener("click", () => {
       if (!isUnlocked) {
@@ -263,6 +283,7 @@ function equipSingle(itemId, categoryId) {
   }
 
   state.equipped[categoryId] = itemId;
+  markItemUsed(itemId);
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
@@ -277,6 +298,7 @@ function toggleAccessory(itemId, categoryId) {
     current.splice(index, 1);
   } else {
     current.push(itemId);
+    markItemUsed(itemId);
   }
 
   state.equipped[categoryId] = current;
@@ -329,7 +351,7 @@ function getEquippedItems() {
 function calculateLikesAward() {
   const themeTags = state.theme?.tags || [];
   const equippedItems = getEquippedItems();
-  const changeBonus = Math.min(3, getChangeCount()) * 2;
+  const changeBonus = Math.min(3, getChangeCount()) * 10;
 
   let bonus = 0;
   for (const item of equippedItems) {
@@ -338,8 +360,8 @@ function calculateLikesAward() {
     }
   }
 
-  bonus = Math.min(bonus, 10);
-  return 10 + bonus + changeBonus;
+  bonus = Math.min(bonus, 60);
+  return 120 + bonus + changeBonus;
 }
 
 function matchesTags(itemTags, themeTags) {
@@ -413,24 +435,35 @@ function saveState() {
     cooldownDuration: state.cooldownDuration || null,
     tutorialSeen: state.tutorialSeen,
     tutorialStep: state.tutorialStep,
-    lastRated: state.lastRated
+    lastRated: state.lastRated,
+    usedItems: [...state.usedItems]
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
 
 function openRateModal(award, newlyUnlocked) {
-  rateAward.textContent = `+${award} likes`;
-  rateTotal.textContent = `Total: ${state.likes}`;
+  nextThemeButton.disabled = true;
+  battleStatus.textContent = "Searching...";
+  battleGrid.classList.add("is-hidden");
+  battleResult.classList.add("is-hidden");
+  battleUnlocks.classList.add("is-hidden");
+  battlePlayerScore.textContent = "0";
+  battleOpponentScore.textContent = "0";
+  battlePlayerSlot.classList.remove("is-winner");
+  battleOpponentSlot.classList.remove("is-loser");
+  setupBattleImages();
   rateModal.classList.remove("is-hidden");
   rateButton.classList.add("is-disabled", "rate-pulse");
   rateButton.classList.remove("is-ready");
   rateButton.disabled = true;
-  renderModalUnlocks(newlyUnlocked);
+  runBattleSequence(award, newlyUnlocked);
 }
 
 function closeRateModal() {
   rateModal.classList.add("is-hidden");
   rateButton.classList.remove("rate-pulse");
+  battleTimers.forEach((timer) => clearTimeout(timer));
+  battleTimers = [];
 }
 
 function startCooldown() {
@@ -510,6 +543,55 @@ function updateRateAvailability() {
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
   rateButton.classList.add("is-ready");
+}
+
+function markItemUsed(itemId) {
+  state.usedItems.add(itemId);
+}
+
+function setupBattleImages() {
+  const dataUrl = canvas.toDataURL("image/png");
+  battlePlayer.src = dataUrl;
+  battleOpponent.src = dataUrl;
+}
+
+function runBattleSequence(award, newlyUnlocked) {
+  const searchTimer = setTimeout(() => {
+    battleStatus.textContent = "";
+    battleGrid.classList.remove("is-hidden");
+    const playerTarget = award;
+    const opponentTarget = Math.max(0, playerTarget - (20 + Math.floor(Math.random() * 40)));
+    animateCount(battlePlayerScore, playerTarget, 900);
+    animateCount(battleOpponentScore, opponentTarget, 900);
+    const finishTimer = setTimeout(() => {
+      battleResult.classList.remove("is-hidden");
+      battlePlayerSlot.classList.add("is-winner");
+      battleOpponentSlot.classList.add("is-loser");
+      battleUnlocks.classList.remove("is-hidden");
+      renderModalUnlocks(newlyUnlocked);
+      nextThemeButton.disabled = false;
+    }, 1100);
+    battleTimers.push(finishTimer);
+  }, 900);
+  battleTimers.push(searchTimer);
+}
+
+function animateCount(node, target, duration) {
+  const start = performance.now();
+  const from = 0;
+  const tick = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const value = Math.round(from + (target - from) * easeOutCubic(progress));
+    node.textContent = value.toString();
+    if (progress < 1) {
+      requestAnimationFrame(tick);
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 function normalizeEquipped(equipped) {
@@ -635,28 +717,37 @@ function renderModalUnlocks(newlyUnlocked) {
   nextUnlocks.innerHTML = "";
 
   if (!newlyUnlocked.length) {
-    unlockedList.textContent = "No new items yet.";
+    unlockedList.classList.add("is-hidden");
+    newUnlocksLabel.classList.add("is-hidden");
   } else {
-    renderItemCards(unlockedList, newlyUnlocked);
+    unlockedList.classList.remove("is-hidden");
+    newUnlocksLabel.classList.remove("is-hidden");
+    renderItemCards(unlockedList, newlyUnlocked, false, true);
   }
 
   const nextGroups = getNextUnlockGroups(2);
   if (!nextGroups.length) {
-    nextUnlocks.textContent = "All items unlocked!";
+    nextUnlocks.classList.add("is-hidden");
+    nextUnlocksLabel.classList.add("is-hidden");
   } else {
+    nextUnlocks.classList.remove("is-hidden");
+    nextUnlocksLabel.classList.remove("is-hidden");
     for (const group of nextGroups) {
       renderItemCards(nextUnlocks, group.items, true);
     }
   }
 }
 
-function renderItemCards(container, list, showUnlockTag = false) {
+function renderItemCards(container, list, showUnlockTag = false, showNewTag = false) {
   for (const item of list) {
     if (!item.src) {
       continue;
     }
     const card = document.createElement("div");
     card.className = "modal-item";
+    const badge = document.createElement("span");
+    badge.className = `cat-icon cat-${item.category}`;
+    badge.setAttribute("aria-hidden", "true");
     const img = document.createElement("img");
     img.src = item.icon || item.src;
     img.alt = item.id;
@@ -676,6 +767,13 @@ function renderItemCards(container, list, showUnlockTag = false) {
       tag.appendChild(value);
       card.appendChild(tag);
     }
+    if (showNewTag) {
+      const tag = document.createElement("div");
+      tag.className = "new-tag";
+      tag.textContent = "NEW";
+      card.appendChild(tag);
+    }
+    card.appendChild(badge);
     card.appendChild(img);
     card.appendChild(label);
     container.appendChild(card);

@@ -296,6 +296,20 @@ body.is-input-disabled #rate-modal {
   color: #5a4a4a;
 }
 
+
+.item-card .new-tag {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ffb0b0;
+  color: #7a2b2b;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
 .item-card img {
   width: 56px;
   height: 56px;
@@ -463,6 +477,117 @@ body.is-input-disabled #rate-modal {
   gap: 10px;
 }
 
+.rate-card {
+  width: min(92vw, 520px);
+  gap: 12px;
+}
+
+#battle-stage {
+  display: grid;
+  gap: 8px;
+}
+
+#battle-status {
+  font-size: 12px;
+  color: #7a5b49;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#battle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#battle-grid.is-hidden {
+  display: none;
+}
+
+.battle-slot {
+  background: #fffdf8;
+  border: 1px solid #e7d7c8;
+  border-radius: 16px;
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  position: relative;
+  transition: transform 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
+}
+
+.battle-slot img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #fff2e4;
+}
+
+.battle-slot img.opponent {
+  filter: hue-rotate(35deg) saturate(1.1);
+}
+
+.battle-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff2e4;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b4747;
+}
+
+#battle-player-slot.is-winner {
+  transform: scale(1.05);
+  box-shadow: 0 16px 24px rgba(217, 140, 120, 0.35);
+}
+
+#battle-opponent-slot.is-loser {
+  transform: scale(0.94);
+  opacity: 0.7;
+}
+
+.win-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #ffe4b8;
+  border: 2px solid #e2c9b3;
+  display: none;
+  background-image: url("assets/ui/icon-crown.svg");
+  background-size: 18px 18px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#battle-player-slot.is-winner .win-badge {
+  display: block;
+}
+
+#battle-result {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  background-image: url("assets/ui/icon-crown.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+#battle-result.is-hidden {
+  display: none;
+}
+
+#battle-unlocks.is-hidden {
+  display: none;
+}
+
 #rate-title {
   font-size: 18px;
   font-weight: 700;
@@ -470,7 +595,7 @@ body.is-input-disabled #rate-modal {
 }
 
 #rate-award {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: #e86f6f;
 }
@@ -492,6 +617,10 @@ body.is-input-disabled #rate-modal {
   gap: 6px;
 }
 
+.modal-label.is-hidden {
+  display: none;
+}
+
 .modal-icon {
   width: 20px;
   height: 20px;
@@ -510,11 +639,15 @@ body.is-input-disabled #rate-modal {
 
 .modal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 6px;
-  max-height: 140px;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  max-height: 180px;
   overflow: auto;
   padding-right: 4px;
+}
+
+.modal-grid.is-hidden {
+  display: none;
 }
 
 .modal-item {
@@ -529,9 +662,20 @@ body.is-input-disabled #rate-modal {
   position: relative;
 }
 
+.modal-item .cat-icon {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: #fff3e6;
+  border: 1px solid #e7d7c8;
+}
+
 .modal-item img {
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
 }
 
@@ -549,6 +693,19 @@ body.is-input-disabled #rate-modal {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.new-tag {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ffb0b0;
+  color: #7a2b2b;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.04em;
 }
 
 .unlock-tag .like-icon {
@@ -627,7 +784,7 @@ body.is-input-disabled #rate-modal {
 
 @media (min-aspect-ratio: 4/3) {
   #app {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 480px);
     grid-template-rows: auto;
     grid-template-areas: "scene controls";
     align-content: center;
@@ -640,12 +797,12 @@ body.is-input-disabled #rate-modal {
   #scene-wrap {
     grid-area: scene;
     width: 100%;
-    max-width: min(80vh, 70vw, 740px);
+    max-width: min(86vh, 78vw, 900px);
   }
 
   #controls {
     grid-area: controls;
-    width: min(40vw, 520px);
+    width: min(34vw, 480px);
     height: min(84vh, 700px);
     align-self: center;
     grid-template-columns: 64px minmax(0, 1fr);
@@ -716,9 +873,6 @@ body.is-input-disabled #rate-modal {
     padding: 6px 10px;
   }
 
-  #unlock-progress {
-    width: 110px;
-  }
 
   #controls {
     width: min(40vw, 300px);
@@ -755,26 +909,33 @@ body.is-input-disabled #rate-modal {
   background-position: center;
 }
 
-#category-bar .cat-background {
+.cat-icon {
+  display: inline-block;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.cat-background {
   background-image: url("assets/ui/cat-background.svg");
 }
 
-#category-bar .cat-body {
+.cat-body {
   background-image: url("assets/ui/cat-body.svg");
 }
 
-#category-bar .cat-face {
+.cat-face {
   background-image: url("assets/ui/cat-face.svg");
 }
 
-#category-bar .cat-top {
+.cat-top {
   background-image: url("assets/ui/cat-top.svg");
 }
 
-#category-bar .cat-bottom {
+.cat-bottom {
   background-image: url("assets/ui/cat-bottom.svg");
 }
 
-#category-bar .cat-accessories {
+.cat-accessories {
   background-image: url("assets/ui/cat-accessories.svg");
 }

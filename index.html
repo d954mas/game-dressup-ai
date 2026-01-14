@@ -30,25 +30,45 @@
       </section>
     </div>
     <div id="rate-modal" class="is-hidden" role="dialog" aria-modal="true" aria-labelledby="rate-title">
-      <div class="modal-card">
-        <div id="rate-title">Great job!</div>
-        <div id="rate-award">+0 likes</div>
-        <div id="rate-total">Total: 0</div>
-        <div class="modal-section">
-          <div class="modal-label">
-            <span class="modal-icon modal-icon-new" aria-hidden="true"></span>
-            <span class="sr-only">New unlocks</span>
+      <div class="modal-card rate-card">
+        <div id="battle-stage">
+          <div id="battle-status">Searching...</div>
+          <div id="battle-grid" class="is-hidden">
+            <div class="battle-slot" id="battle-player-slot">
+              <img id="battle-player" alt="You" />
+              <div class="win-badge" aria-hidden="true"></div>
+              <div class="battle-score">
+                <span class="like-icon" aria-hidden="true"></span>
+                <span id="battle-player-score">0</span>
+              </div>
+            </div>
+            <div class="battle-slot" id="battle-opponent-slot">
+              <img id="battle-opponent" alt="Opponent" class="opponent" />
+              <div class="battle-score">
+                <span class="like-icon" aria-hidden="true"></span>
+                <span id="battle-opponent-score">0</span>
+              </div>
+            </div>
           </div>
-          <div id="unlocked-list" class="modal-grid"></div>
         </div>
-        <div class="modal-section">
-          <div class="modal-label">
-            <span class="modal-icon modal-icon-next" aria-hidden="true"></span>
-            <span class="sr-only">Next unlocks</span>
+        <div id="battle-result" class="is-hidden" aria-hidden="true"></div>
+        <div id="battle-unlocks" class="is-hidden">
+          <div class="modal-section">
+            <div class="modal-label" id="new-unlocks-label">
+              <span class="modal-icon modal-icon-new" aria-hidden="true"></span>
+              <span class="sr-only">New unlocks</span>
+            </div>
+            <div id="unlocked-list" class="modal-grid"></div>
           </div>
-          <div id="next-unlocks" class="modal-grid"></div>
+          <div class="modal-section">
+            <div class="modal-label" id="next-unlocks-label">
+              <span class="modal-icon modal-icon-next" aria-hidden="true"></span>
+              <span class="sr-only">Next unlocks</span>
+            </div>
+            <div id="next-unlocks" class="modal-grid"></div>
+          </div>
         </div>
-        <button id="next-theme-btn" type="button">New Theme</button>
+        <button id="next-theme-btn" type="button">Continue</button>
       </div>
     </div>
     <div id="tutorial-hint" class="tutorial-hint is-hidden" aria-live="polite">
