@@ -1,0 +1,735 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "background_none",
+      "category": "background",
+      "icon": "assets/ui/none.svg",
+      "src": null,
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_none",
+      "category": "body",
+      "icon": "assets/ui/none.svg",
+      "src": null,
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "face_none",
+      "category": "face",
+      "icon": "assets/ui/none.svg",
+      "src": null,
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "top_none",
+      "category": "top",
+      "icon": "assets/ui/none.svg",
+      "src": null,
+      "layer": "top",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 300,
+      "tags": [],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "bottom_none",
+      "category": "bottom",
+      "icon": "assets/ui/none.svg",
+      "src": null,
+      "layer": "bottom",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 200,
+      "tags": [],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "bg_cozy_day",
+      "category": "background",
+      "icon": "assets/background/bg_cozy_day.svg",
+      "src": "assets/background/bg_cozy_day.svg",
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "bg_sweet_party",
+      "category": "background",
+      "icon": "assets/background/bg_sweet_party.svg",
+      "src": "assets/background/bg_sweet_party.svg",
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [
+        "party",
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "bg_sleepy_time",
+      "category": "background",
+      "icon": "assets/background/bg_sleepy_time.svg",
+      "src": "assets/background/bg_sleepy_time.svg",
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [
+        "sleepy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "bg_silly_mood",
+      "category": "background",
+      "icon": "assets/background/bg_silly_mood.svg",
+      "src": "assets/background/bg_silly_mood.svg",
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [
+        "silly"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "bg_candy_dream",
+      "category": "background",
+      "icon": "assets/background/bg_candy_dream.svg",
+      "src": "assets/background/bg_candy_dream.svg",
+      "layer": "background",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 0,
+      "tags": [
+        "candy",
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "body_round_pink",
+      "category": "body",
+      "icon": "assets/body/body_round_pink.svg",
+      "src": "assets/body/body_round_pink.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_round_peach",
+      "category": "body",
+      "icon": "assets/body/body_round_peach.svg",
+      "src": "assets/body/body_round_peach.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_round_sky",
+      "category": "body",
+      "icon": "assets/body/body_round_sky.svg",
+      "src": "assets/body/body_round_sky.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sleepy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_round_mint",
+      "category": "body",
+      "icon": "assets/body/body_round_mint.svg",
+      "src": "assets/body/body_round_mint.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_round_cream",
+      "category": "body",
+      "icon": "assets/body/body_round_cream.svg",
+      "src": "assets/body/body_round_cream.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_tall_pink",
+      "category": "body",
+      "icon": "assets/body/body_tall_pink.svg",
+      "src": "assets/body/body_tall_pink.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_tall_peach",
+      "category": "body",
+      "icon": "assets/body/body_tall_peach.svg",
+      "src": "assets/body/body_tall_peach.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_tall_sky",
+      "category": "body",
+      "icon": "assets/body/body_tall_sky.svg",
+      "src": "assets/body/body_tall_sky.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sleepy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_tall_mint",
+      "category": "body",
+      "icon": "assets/body/body_tall_mint.svg",
+      "src": "assets/body/body_tall_mint.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_tall_cream",
+      "category": "body",
+      "icon": "assets/body/body_tall_cream.svg",
+      "src": "assets/body/body_tall_cream.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_wide_pink",
+      "category": "body",
+      "icon": "assets/body/body_wide_pink.svg",
+      "src": "assets/body/body_wide_pink.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_wide_peach",
+      "category": "body",
+      "icon": "assets/body/body_wide_peach.svg",
+      "src": "assets/body/body_wide_peach.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_wide_sky",
+      "category": "body",
+      "icon": "assets/body/body_wide_sky.svg",
+      "src": "assets/body/body_wide_sky.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sleepy"
+      ],
+      "unlock": {
+        "likes": 10
+      }
+    },
+    {
+      "id": "body_wide_mint",
+      "category": "body",
+      "icon": "assets/body/body_wide_mint.svg",
+      "src": "assets/body/body_wide_mint.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "body_wide_cream",
+      "category": "body",
+      "icon": "assets/body/body_wide_cream.svg",
+      "src": "assets/body/body_wide_cream.svg",
+      "layer": "body",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 100,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "face_smile",
+      "category": "face",
+      "icon": "assets/face/face_smile.svg",
+      "src": "assets/face/face_smile.svg",
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "face_sleepy",
+      "category": "face",
+      "icon": "assets/face/face_sleepy.svg",
+      "src": "assets/face/face_sleepy.svg",
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [
+        "sleepy"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "face_silly",
+      "category": "face",
+      "icon": "assets/face/face_silly.svg",
+      "src": "assets/face/face_silly.svg",
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [
+        "silly"
+      ],
+      "unlock": {
+        "likes": 15
+      }
+    },
+    {
+      "id": "face_surprised",
+      "category": "face",
+      "icon": "assets/face/face_surprised.svg",
+      "src": "assets/face/face_surprised.svg",
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [
+        "party"
+      ],
+      "unlock": {
+        "likes": 15
+      }
+    },
+    {
+      "id": "face_shy",
+      "category": "face",
+      "icon": "assets/face/face_shy.svg",
+      "src": "assets/face/face_shy.svg",
+      "layer": "face",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 400,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 15
+      }
+    },
+    {
+      "id": "top_tshirt",
+      "category": "top",
+      "icon": "assets/top/top_tshirt.svg",
+      "src": "assets/top/top_tshirt.svg",
+      "layer": "top",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 300,
+      "tags": [
+        "silly"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "top_hoodie",
+      "category": "top",
+      "icon": "assets/top/top_hoodie.svg",
+      "src": "assets/top/top_hoodie.svg",
+      "layer": "top",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 300,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "top_sweater",
+      "category": "top",
+      "icon": "assets/top/top_sweater.svg",
+      "src": "assets/top/top_sweater.svg",
+      "layer": "top",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 300,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "bottom_shorts",
+      "category": "bottom",
+      "icon": "assets/bottom/bottom_shorts.svg",
+      "src": "assets/bottom/bottom_shorts.svg",
+      "layer": "bottom",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 200,
+      "tags": [
+        "silly"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "bottom_skirt",
+      "category": "bottom",
+      "icon": "assets/bottom/bottom_skirt.svg",
+      "src": "assets/bottom/bottom_skirt.svg",
+      "layer": "bottom",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 200,
+      "tags": [
+        "party"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "bottom_pants",
+      "category": "bottom",
+      "icon": "assets/bottom/bottom_pants.svg",
+      "src": "assets/bottom/bottom_pants.svg",
+      "layer": "bottom",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 200,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 20
+      }
+    },
+    {
+      "id": "acc_bow",
+      "category": "accessories",
+      "icon": "assets/accessories/acc_bow.svg",
+      "src": "assets/accessories/acc_bow.svg",
+      "layer": "accessories",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 500,
+      "tags": [
+        "sweet"
+      ],
+      "unlock": {
+        "likes": 0
+      }
+    },
+    {
+      "id": "acc_hat",
+      "category": "accessories",
+      "icon": "assets/accessories/acc_hat.svg",
+      "src": "assets/accessories/acc_hat.svg",
+      "layer": "accessories",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 500,
+      "tags": [
+        "cozy"
+      ],
+      "unlock": {
+        "likes": 25
+      }
+    },
+    {
+      "id": "acc_glasses",
+      "category": "accessories",
+      "icon": "assets/accessories/acc_glasses.svg",
+      "src": "assets/accessories/acc_glasses.svg",
+      "layer": "accessories",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 500,
+      "tags": [
+        "silly"
+      ],
+      "unlock": {
+        "likes": 25
+      }
+    },
+    {
+      "id": "acc_star",
+      "category": "accessories",
+      "icon": "assets/accessories/acc_star.svg",
+      "src": "assets/accessories/acc_star.svg",
+      "layer": "accessories",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 500,
+      "tags": [
+        "candy"
+      ],
+      "unlock": {
+        "likes": 25
+      }
+    },
+    {
+      "id": "acc_earrings",
+      "category": "accessories",
+      "icon": "assets/accessories/acc_earrings.svg",
+      "src": "assets/accessories/acc_earrings.svg",
+      "layer": "accessories",
+      "pivot": {
+        "x": 384,
+        "y": 384
+      },
+      "z": 500,
+      "tags": [
+        "party"
+      ],
+      "unlock": {
+        "likes": 25
+      }
+    }
+  ]
+}
