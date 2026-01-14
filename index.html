@@ -12,10 +12,11 @@
       <header id="topbar"></header>
       <div id="scene-wrap">
         <canvas id="scene" width="768" height="768" aria-label="Dress up scene"></canvas>
-        <div id="theme-banner">Theme: Cozy Day</div>
+        <div id="theme-banner">Cozy Day</div>
         <div id="likes-label">
           <span class="like-icon" aria-hidden="true"></span>
-          <span class="like-text">Likes: 0</span>
+          <span class="sr-only">Likes</span>
+          <span class="like-text">0</span>
         </div>
         <div id="particle-layer" aria-hidden="true"></div>
         <div id="rate-panel">
@@ -67,7 +68,10 @@
             <div id="next-unlocks" class="modal-grid"></div>
           </div>
         </div>
-        <button id="next-theme-btn" type="button">Continue</button>
+        <button id="next-theme-btn" type="button">
+          <span class="next-btn-icon" aria-hidden="true"></span>
+          <span class="next-btn-text">Continue</span>
+        </button>
       </div>
     </div>
     <div id="confetti-layer" aria-hidden="true"></div>

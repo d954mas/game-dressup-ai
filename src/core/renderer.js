@@ -15,7 +15,9 @@ export class Renderer {
   resize() {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    const scale = Math.min(rect.width, rect.height) / this.designSize;
+    const minSide = Math.min(rect.width, rect.height);
+    const safeMargin = minSide < this.designSize * 0.9 ? 0.92 : 1;
+    const scale = (minSide / this.designSize) * safeMargin;
 
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
