@@ -83,7 +83,8 @@ window.addEventListener(
     if (
       target.closest("#category-bar") ||
       target.closest("#item-grid") ||
-      target.closest(".modal-grid")
+      target.closest(".modal-grid") ||
+      target.closest(".modal-card")
     ) {
       return;
     }
@@ -900,6 +901,8 @@ function initDragScroll() {
   const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
   scrollables.forEach((element) => enableDragScroll(element));
   enableWheelScroll(categoryBar, "horizontal");
+  enableWheelScroll(unlockedList, "horizontal");
+  enableWheelScroll(nextUnlocks, "horizontal");
 }
 
 function enableDragScroll(element) {
@@ -1020,18 +1023,8 @@ function renderModalUnlocks(newlyUnlocked) {
     renderItemCards(unlockedList, newlyUnlocked, false, true);
   }
 
-  const nextGroups = getNextUnlockGroups(2);
-  if (!nextGroups.length) {
-    nextUnlocks.classList.add("is-hidden");
-    nextUnlocksLabel.classList.add("is-hidden");
-  } else {
-    nextUnlocks.classList.remove("is-hidden");
-    nextUnlocksLabel.classList.remove("is-hidden");
-    nextUnlocks.classList.add("is-future");
-    for (const group of nextGroups) {
-      renderItemCards(nextUnlocks, group.items, true);
-    }
-  }
+  nextUnlocks.classList.add("is-hidden");
+  nextUnlocksLabel.classList.add("is-hidden");
 }
 
 function renderItemCards(container, list, showUnlockTag = false, showNewTag = false) {
