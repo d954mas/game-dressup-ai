@@ -16,7 +16,7 @@ export class Renderer {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
     const minSide = Math.min(rect.width, rect.height);
-    const safeMargin = minSide < this.designSize * 0.9 ? 0.92 : 1;
+    const safeMargin = 1;
     const scale = (minSide / this.designSize) * safeMargin;
 
     this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -69,9 +69,15 @@ export class Renderer {
   draw(items, options = {}) {
     this.clear();
     const breathScale = options.breathScale || 1;
+    const squashX = options.squashX || 1;
+    const squashY = options.squashY || 1;
+    const rotate = options.rotate || 0;
     this.ctx.save();
     this.ctx.translate(this.origin.x, this.origin.y);
-    this.ctx.scale(breathScale, breathScale);
+    this.ctx.scale(breathScale * squashX, breathScale * squashY);
+    if (rotate) {
+      this.ctx.rotate(rotate);
+    }
     this.ctx.translate(-this.origin.x, -this.origin.y);
 
     const sorted = [...items].filter(Boolean).sort((a, b) => (a.z || 0) - (b.z || 0));

@@ -4,6 +4,7 @@ import { loadJson } from "./core/utils.js";
 
 const canvas = document.getElementById("scene");
 const themeLabel = document.getElementById("theme-banner");
+const sceneWrap = document.getElementById("scene-wrap");
 const likesLabel = document.querySelector("#likes-label .like-text");
 const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
@@ -50,6 +51,9 @@ let animationId = null;
 let inputsDisabled = false;
 let hasGameplayStarted = false;
 let battleTimers = [];
+let actionAnim = null;
+let audioCtx = null;
+let lastSoundAt = 0;
 
 buildCategoryBar();
 setSelectedCategory(state.selectedCategory || config.categories[0].id);
@@ -95,6 +99,7 @@ rateButton.addEventListener("click", () => {
     return;
   }
   ensureGameplayStart();
+  playSound("rate");
   poki.gameplayStop();
   const award = calculateLikesAward();
   state.lastRated = normalizeEquipped(state.equipped);
@@ -254,14 +259,16 @@ function renderItemGrid(categoryId) {
 
     button.addEventListener("click", () => {
       if (!isUnlocked) {
+        bounceLockedCard(button);
+        playSound("locked");
         return;
       }
 
       ensureGameplayStart();
       if (category.multi) {
-        toggleAccessory(item.id, categoryId);
+        toggleAccessory(item.id, categoryId, button);
       } else {
-        equipSingle(item.id, categoryId);
+        equipSingle(item.id, categoryId, button);
       }
     });
 
@@ -283,13 +290,14 @@ function isItemEquipped(category, itemId) {
   return state.equipped[category.id] === itemId;
 }
 
-function equipSingle(itemId, categoryId) {
+function equipSingle(itemId, categoryId, sourceButton) {
   if (state.equipped[categoryId] === itemId) {
     return;
   }
 
   state.equipped[categoryId] = itemId;
   markItemUsed(itemId);
+  triggerEquipFeedback(itemId, sourceButton);
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
@@ -297,7 +305,7 @@ function equipSingle(itemId, categoryId) {
   advanceTutorialAfterItem();
 }
 
-function toggleAccessory(itemId, categoryId) {
+function toggleAccessory(itemId, categoryId, sourceButton) {
   const current = state.equipped[categoryId] || [];
   const index = current.indexOf(itemId);
   if (index >= 0) {
@@ -305,6 +313,7 @@ function toggleAccessory(itemId, categoryId) {
   } else {
     current.push(itemId);
     markItemUsed(itemId);
+    triggerEquipFeedback(itemId, sourceButton);
   }
 
   state.equipped[categoryId] = current;
@@ -318,7 +327,9 @@ function toggleAccessory(itemId, categoryId) {
 function rerenderScene() {
   const equippedItems = getEquippedItems();
   currentEquippedItems = equippedItems;
-  renderer.preload(equippedItems).then(() => renderer.draw(equippedItems, { breathScale: getBreathScale() }));
+  renderer
+    .preload(equippedItems)
+    .then(() => renderer.draw(equippedItems, buildRenderOptions()));
 }
 
 function queueRender() {
@@ -401,6 +412,8 @@ function applyAwardAndUnlock(award, newlyUnlocked) {
   updateUI();
   saveState();
   popLikes();
+  playSound("unlock");
+  triggerSceneBounce();
 }
 
 function updateUI() {
@@ -555,6 +568,7 @@ function ensureGameplayStart() {
   if (!hasGameplayStarted) {
     hasGameplayStarted = true;
     poki.gameplayStart();
+    initAudio();
   }
 }
 
@@ -822,6 +836,7 @@ function maybeShowTutorial() {
 function initDragScroll() {
   const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
   scrollables.forEach((element) => enableDragScroll(element));
+  enableWheelScroll(categoryBar, "horizontal");
 }
 
 function enableDragScroll(element) {
@@ -889,6 +904,23 @@ function enableDragScroll(element) {
       }
     },
     true
+  );
+}
+
+function enableWheelScroll(element, axis = "vertical") {
+  if (!element) {
+    return;
+  }
+  element.addEventListener(
+    "wheel",
+    (event) => {
+      if (axis === "horizontal") {
+        const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        element.scrollLeft += delta;
+        event.preventDefault();
+      }
+    },
+    { passive: false }
   );
 }
 
@@ -1024,6 +1056,70 @@ export async function runRewardedBreak() {
   return success;
 }
 
+function initAudio() {
+  if (audioCtx) {
+    return;
+  }
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    return;
+  }
+  audioCtx = new AudioContext();
+}
+
+function playSound(type) {
+  if (!audioCtx) {
+    initAudio();
+  }
+  if (!audioCtx) {
+    return;
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  const now = performance.now();
+  if (now - lastSoundAt < 60) {
+    return;
+  }
+  lastSoundAt = now;
+
+  switch (type) {
+    case "equip":
+      playTone(520, 0.14, "triangle", 0.12);
+      playTone(760, 0.08, "sine", 0.09, 0.04);
+      break;
+    case "rate":
+      playTone(380, 0.18, "triangle", 0.16);
+      playTone(620, 0.14, "sine", 0.12, 0.06);
+      break;
+    case "unlock":
+      playTone(420, 0.22, "triangle", 0.16);
+      playTone(740, 0.18, "sine", 0.12, 0.08);
+      playTone(980, 0.12, "sine", 0.1, 0.12);
+      break;
+    case "locked":
+      playTone(180, 0.08, "square", 0.08);
+      break;
+    default:
+      break;
+  }
+}
+
+function playTone(freq, duration, type, volume, delay = 0) {
+  const startAt = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startAt);
+  gain.gain.setValueAtTime(0, startAt);
+  gain.gain.linearRampToValueAtTime(volume, startAt + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.05);
+}
+
 function startBreathing() {
   if (animationId) {
     cancelAnimationFrame(animationId);
@@ -1032,7 +1128,10 @@ function startBreathing() {
   const loop = (now) => {
     const elapsed = (now - start) / 1000;
     const breathScale = 1 + Math.sin(elapsed * Math.PI * 2 * 0.25) * 0.012;
-    renderer.draw(currentEquippedItems, { breathScale });
+    renderer.draw(currentEquippedItems, {
+      breathScale,
+      ...getActionTransform()
+    });
     animationId = requestAnimationFrame(loop);
   };
   animationId = requestAnimationFrame(loop);
@@ -1042,11 +1141,127 @@ function getBreathScale() {
   return 1 + Math.sin(performance.now() / 1000 * Math.PI * 2 * 0.25) * 0.012;
 }
 
+function buildRenderOptions() {
+  const action = getActionTransform();
+  return {
+    breathScale: getBreathScale(),
+    squashX: action.squashX,
+    squashY: action.squashY,
+    rotate: action.rotate
+  };
+}
+
+function triggerEquipFeedback(itemId, sourceButton) {
+  const item = itemById.get(itemId);
+  if (sourceButton) {
+    popItemButton(sourceButton);
+  }
+  triggerCharacterBounce();
+  triggerSceneBounce();
+  if (item) {
+    launchItemFly(item, sourceButton);
+  }
+  spawnSceneFlash();
+  playSound("equip");
+}
+
+function triggerCharacterBounce() {
+  actionAnim = {
+    start: performance.now(),
+    duration: 240
+  };
+}
+
+function getActionTransform() {
+  if (!actionAnim) {
+    return { squashX: 1, squashY: 1, rotate: 0 };
+  }
+  const now = performance.now();
+  const progress = Math.min((now - actionAnim.start) / actionAnim.duration, 1);
+  if (progress >= 1) {
+    actionAnim = null;
+    return { squashX: 1, squashY: 1, rotate: 0 };
+  }
+  const bounce = Math.sin(progress * Math.PI);
+  const squashX = 1 + bounce * 0.08;
+  const squashY = 1 - bounce * 0.06;
+  const rotate = (bounce * 2.5 * Math.PI) / 180;
+  return { squashX, squashY, rotate };
+}
+
+function triggerSceneBounce() {
+  if (!sceneWrap) {
+    return;
+  }
+  sceneWrap.classList.remove("scene-bounce");
+  void sceneWrap.offsetWidth;
+  sceneWrap.classList.add("scene-bounce");
+}
+
+function popItemButton(button) {
+  button.classList.remove("item-pop");
+  void button.offsetWidth;
+  button.classList.add("item-pop");
+}
+
+function bounceLockedCard(button) {
+  button.classList.remove("locked-bump");
+  void button.offsetWidth;
+  button.classList.add("locked-bump");
+}
+
+function spawnSceneFlash() {
+  if (!sceneWrap) {
+    return;
+  }
+  const flash = document.createElement("div");
+  flash.className = "scene-flash";
+  sceneWrap.appendChild(flash);
+  flash.addEventListener("animationend", () => {
+    flash.remove();
+  });
+}
+
+function getSceneCenter() {
+  if (!sceneWrap) {
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  }
+  const rect = sceneWrap.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function launchItemFly(item, sourceButton) {
+  if (!sourceButton) {
+    return;
+  }
+  const sourceRect = sourceButton.getBoundingClientRect();
+  const target = getSceneCenter();
+  const startX = sourceRect.left + sourceRect.width / 2;
+  const startY = sourceRect.top + sourceRect.height / 2;
+  const dx = target.x - startX;
+  const dy = target.y - startY;
+  const flyer = document.createElement("div");
+  flyer.className = "flying-item";
+  const img = document.createElement("img");
+  img.src = item.icon || item.src || "assets/ui/none.svg";
+  img.alt = item.id;
+  flyer.appendChild(img);
+  flyer.style.left = `${startX}px`;
+  flyer.style.top = `${startY}px`;
+  flyer.style.setProperty("--tx", `${dx.toFixed(1)}px`);
+  flyer.style.setProperty("--ty", `${dy.toFixed(1)}px`);
+  flyer.style.setProperty("--rot", `${(Math.random() * 40 - 20).toFixed(1)}deg`);
+  document.body.appendChild(flyer);
+  flyer.addEventListener("animationend", () => {
+    flyer.remove();
+  });
+}
+
 function burstHearts(award) {
-  const rect = rateButton.getBoundingClientRect();
   const containerRect = particleLayer.getBoundingClientRect();
-  const originX = rect.left + rect.width / 2 - containerRect.left;
-  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const origin = getSceneCenter();
+  const originX = origin.x - containerRect.left;
+  const originY = origin.y - containerRect.top;
   const count = Math.min(20, 6 + Math.floor(award / 2));
 
   for (let i = 0; i < count; i += 1) {
@@ -1071,10 +1286,10 @@ function burstHearts(award) {
 }
 
 function burstStars(award) {
-  const rect = rateButton.getBoundingClientRect();
   const containerRect = particleLayer.getBoundingClientRect();
-  const originX = rect.left + rect.width / 2 - containerRect.left;
-  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const origin = getSceneCenter();
+  const originX = origin.x - containerRect.left;
+  const originY = origin.y - containerRect.top;
   const count = Math.min(14, 4 + Math.floor(award / 3));
 
   for (let i = 0; i < count; i += 1) {
