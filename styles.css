@@ -61,6 +61,7 @@ body.is-input-disabled #rate-modal {
   padding: 6px 10px;
   border-radius: 999px;
   box-shadow: 0 10px 22px rgba(111, 71, 41, 0.2);
+  font-size: clamp(10px, 1.6vw, 13px);
 }
 
 #likes-label.like-pop {
@@ -152,9 +153,12 @@ body.is-input-disabled #rate-modal {
   background: #ffd7a3;
   color: #3b2a2a;
   font-weight: 700;
-  font-size: 13px;
+  font-size: clamp(11px, 1.8vw, 13px);
   box-shadow: 0 8px 18px rgba(82, 53, 36, 0.2);
   letter-spacing: 0.02em;
+  max-width: min(70vw, 320px);
+  text-align: center;
+  white-space: normal;
 }
 
 #controls {
@@ -271,7 +275,7 @@ body.is-input-disabled #rate-modal {
 }
 
 #rate-btn {
-  padding: 12px 22px;
+  padding: clamp(8px, 2.4vw, 12px) clamp(14px, 3.2vw, 22px);
   border-radius: 14px;
   border: none;
   background: linear-gradient(135deg, #ffcc95 0%, #f1a56f 100%);
@@ -283,6 +287,7 @@ body.is-input-disabled #rate-modal {
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  font-size: clamp(11px, 2.2vw, 14px);
 }
 
 #rate-btn:active {
@@ -394,9 +399,9 @@ body.is-input-disabled #rate-modal {
   }
 }
 
-@media (orientation: landscape) and (min-width: 900px) {
+@media (min-aspect-ratio: 4/3) {
   #app {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
     grid-template-rows: auto;
     grid-template-areas: "scene controls";
     align-content: center;
@@ -407,13 +412,13 @@ body.is-input-disabled #rate-modal {
 
   #scene-wrap {
     grid-area: scene;
-    width: min(72vh, 62vw, 640px);
+    width: min(78vh, 70vw, 720px);
   }
 
   #controls {
     grid-area: controls;
-    width: min(38vw, 420px);
-    height: min(72vh, 640px);
+    width: min(30vw, 360px);
+    height: min(78vh, 640px);
     align-self: center;
   }
 
@@ -424,5 +429,61 @@ body.is-input-disabled #rate-modal {
   .item-card img {
     width: 52px;
     height: 52px;
+  }
+}
+
+@media (min-aspect-ratio: 4/3) and (max-height: 520px) {
+  #app {
+    padding: calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 6px);
+    gap: 8px 12px;
+  }
+
+  #scene-wrap {
+    width: min(64vh, 52vw, 360px);
+  }
+
+  #theme-banner {
+    top: 10px;
+    max-width: min(62vw, 240px);
+    padding: 6px 12px;
+  }
+
+  #likes-label {
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  #rate-panel {
+    bottom: 10px;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  #controls {
+    width: min(40vw, 300px);
+    height: min(74vh, 520px);
+    gap: 8px;
+  }
+
+  #category-bar button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  #item-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .item-card {
+    padding: 4px;
+    font-size: 9px;
+  }
+
+  .item-card img {
+    width: 46px;
+    height: 46px;
   }
 }

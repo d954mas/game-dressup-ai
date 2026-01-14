@@ -143,14 +143,16 @@ function buildCategoryBar() {
     button.type = "button";
     button.textContent = category.label;
     button.dataset.category = category.id;
-    button.addEventListener("click", () => setSelectedCategory(category.id));
+    button.addEventListener("click", () => {
+      ensureGameplayStart();
+      setSelectedCategory(category.id);
+    });
     categoryBar.appendChild(button);
   }
 }
 
 function setSelectedCategory(categoryId) {
   state.selectedCategory = categoryId;
-  ensureGameplayStart();
   for (const button of categoryBar.querySelectorAll("button")) {
     button.classList.toggle("is-active", button.dataset.category === categoryId);
   }
@@ -203,6 +205,7 @@ function renderItemGrid(categoryId) {
         return;
       }
 
+      ensureGameplayStart();
       if (category.multi) {
         toggleAccessory(item.id, categoryId);
       } else {
@@ -233,7 +236,6 @@ function equipSingle(itemId, categoryId) {
     return;
   }
 
-  ensureGameplayStart();
   state.equipped[categoryId] = itemId;
   rerenderScene();
   renderItemGrid(categoryId);
@@ -243,7 +245,6 @@ function equipSingle(itemId, categoryId) {
 function toggleAccessory(itemId, categoryId) {
   const current = state.equipped[categoryId] || [];
   const index = current.indexOf(itemId);
-  ensureGameplayStart();
   if (index >= 0) {
     current.splice(index, 1);
   } else {
