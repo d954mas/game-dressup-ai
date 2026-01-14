@@ -15,6 +15,7 @@ const newUnlocksLabel = document.getElementById("new-unlocks-label");
 const nextUnlocksLabel = document.getElementById("next-unlocks-label");
 const nextThemeButton = document.getElementById("next-theme-btn");
 const particleLayer = document.getElementById("particle-layer");
+const confettiLayer = document.getElementById("confetti-layer");
 const battleStatus = document.getElementById("battle-status");
 const battleGrid = document.getElementById("battle-grid");
 const battlePlayerSlot = document.getElementById("battle-player-slot");
@@ -23,7 +24,6 @@ const battlePlayer = document.getElementById("battle-player");
 const battleOpponent = document.getElementById("battle-opponent");
 const battlePlayerScore = document.getElementById("battle-player-score");
 const battleOpponentScore = document.getElementById("battle-opponent-score");
-const battleResult = document.getElementById("battle-result");
 const battleUnlocks = document.getElementById("battle-unlocks");
 const tutorialHint = document.getElementById("tutorial-hint");
 const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
@@ -58,6 +58,7 @@ startBreathing();
 restoreCooldown();
 poki.ready.catch(() => {});
 maybeShowTutorial();
+initDragScroll();
 
 window.addEventListener("resize", () => {
   queueRender();
@@ -73,6 +74,14 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener(
   "wheel",
   (event) => {
+    const target = event.target;
+    if (
+      target.closest("#category-bar") ||
+      target.closest("#item-grid") ||
+      target.closest(".modal-grid")
+    ) {
+      return;
+    }
     event.preventDefault();
   },
   { passive: false }
@@ -87,16 +96,12 @@ rateButton.addEventListener("click", () => {
   ensureGameplayStart();
   poki.gameplayStop();
   const award = calculateLikesAward();
-  state.likes += award;
   state.lastRated = normalizeEquipped(state.equipped);
-  const newlyUnlocked = unlockItems();
-  updateUI();
-  saveState();
+  const newlyUnlocked = getUnlocksForLikes(state.likes + award);
   openRateModal(award, newlyUnlocked);
   startCooldown();
   burstHearts(award);
   burstStars(award);
-  popLikes();
   completeTutorial();
 });
 
@@ -380,6 +385,23 @@ function unlockItems() {
   return newlyUnlocked;
 }
 
+function getUnlocksForLikes(targetLikes) {
+  return items.filter((item) => {
+    const threshold = item.unlock?.likes ?? 0;
+    return threshold <= targetLikes && !state.unlocked.has(item.id);
+  });
+}
+
+function applyAwardAndUnlock(award, newlyUnlocked) {
+  state.likes += award;
+  for (const item of newlyUnlocked) {
+    state.unlocked.add(item.id);
+  }
+  updateUI();
+  saveState();
+  popLikes();
+}
+
 function updateUI() {
   likesLabel.textContent = `${state.likes}`;
   themeLabel.textContent = `${state.theme?.label || "-"}`;
@@ -445,7 +467,6 @@ function openRateModal(award, newlyUnlocked) {
   nextThemeButton.disabled = true;
   battleStatus.textContent = "Searching...";
   battleGrid.classList.add("is-hidden");
-  battleResult.classList.add("is-hidden");
   battleUnlocks.classList.add("is-hidden");
   battlePlayerScore.textContent = "0";
   battleOpponentScore.textContent = "0";
@@ -564,12 +585,18 @@ function runBattleSequence(award, newlyUnlocked) {
     animateCount(battlePlayerScore, playerTarget, 900);
     animateCount(battleOpponentScore, opponentTarget, 900);
     const finishTimer = setTimeout(() => {
-      battleResult.classList.remove("is-hidden");
       battlePlayerSlot.classList.add("is-winner");
       battleOpponentSlot.classList.add("is-loser");
       battleUnlocks.classList.remove("is-hidden");
       renderModalUnlocks(newlyUnlocked);
+      burstWinHearts();
+      burstWinSparkles();
+      launchVictoryConfetti();
       nextThemeButton.disabled = false;
+      const applyTimer = setTimeout(() => {
+        applyAwardAndUnlock(award, newlyUnlocked);
+      }, 200);
+      battleTimers.push(applyTimer);
     }, 1100);
     battleTimers.push(finishTimer);
   }, 900);
@@ -592,6 +619,102 @@ function animateCount(node, target, duration) {
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
+}
+
+function burstWinHearts() {
+  const rect = battlePlayerSlot.getBoundingClientRect();
+  const containerRect = rateModal.getBoundingClientRect();
+  const originX = rect.left + rect.width / 2 - containerRect.left;
+  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const count = 10;
+
+  for (let i = 0; i < count; i += 1) {
+    const heart = document.createElement("div");
+    heart.className = "heart-particle";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 30 + Math.random() * 60;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 20;
+    const rot = (Math.random() * 40 - 20).toFixed(1);
+    heart.style.left = `${originX}px`;
+    heart.style.top = `${originY}px`;
+    heart.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+    heart.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+    heart.style.setProperty("--rot", `${rot}deg`);
+    rateModal.appendChild(heart);
+
+    heart.addEventListener("animationend", () => {
+      heart.remove();
+    });
+  }
+}
+
+function burstWinSparkles() {
+  const rect = battlePlayerSlot.getBoundingClientRect();
+  const containerRect = rateModal.getBoundingClientRect();
+  const originX = rect.left + rect.width / 2 - containerRect.left;
+  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const count = 8;
+
+  for (let i = 0; i < count; i += 1) {
+    const sparkle = document.createElement("div");
+    sparkle.className = "battle-sparkle";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 20 + Math.random() * 50;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 10;
+    const rot = (Math.random() * 40 - 20).toFixed(1);
+    sparkle.style.left = `${originX}px`;
+    sparkle.style.top = `${originY}px`;
+    sparkle.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+    sparkle.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+    sparkle.style.setProperty("--rot", `${rot}deg`);
+    rateModal.appendChild(sparkle);
+
+    sparkle.addEventListener("animationend", () => {
+      sparkle.remove();
+    });
+  }
+}
+
+function launchVictoryConfetti() {
+  if (!confettiLayer) {
+    return;
+  }
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pieces = 64;
+  const fallBase = height + 220;
+
+  for (let i = 0; i < pieces; i += 1) {
+    const isHeart = Math.random() < 0.6;
+    const piece = document.createElement("div");
+    piece.className = isHeart ? "confetti-heart" : "confetti-star";
+
+    const size = 16 + Math.random() * 16;
+    const left = Math.random() * width;
+    const top = -60 - Math.random() * (height * 0.25);
+    const drift = (Math.random() * 2 - 1) * 140;
+    const fall = fallBase + Math.random() * 220;
+    const rot = Math.random() * 220 - 110;
+    const duration = 1400 + Math.random() * 900;
+    const delay = Math.random() * 250;
+
+    piece.style.width = `${size}px`;
+    piece.style.height = `${size}px`;
+    piece.style.left = `${left}px`;
+    piece.style.top = `${top}px`;
+    piece.style.setProperty("--drift", `${drift.toFixed(1)}px`);
+    piece.style.setProperty("--fall", `${fall.toFixed(1)}px`);
+    piece.style.setProperty("--rot", `${rot.toFixed(1)}deg`);
+    piece.style.animationDuration = `${duration.toFixed(0)}ms`;
+    piece.style.animationDelay = `${delay.toFixed(0)}ms`;
+    confettiLayer.appendChild(piece);
+
+    piece.addEventListener("animationend", () => {
+      piece.remove();
+    });
+  }
 }
 
 function normalizeEquipped(equipped) {
@@ -692,6 +815,79 @@ function maybeShowTutorial() {
   localStorage.removeItem("marshmallow_tutorial_seen");
 }
 
+function initDragScroll() {
+  const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks].filter(Boolean);
+  scrollables.forEach((element) => enableDragScroll(element));
+}
+
+function enableDragScroll(element) {
+  let isDown = false;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let startScrollLeft = 0;
+  let startScrollTop = 0;
+
+  element.addEventListener("dragstart", (event) => {
+    event.preventDefault();
+  });
+
+  element.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) {
+      return;
+    }
+    isDown = true;
+    dragging = false;
+    element.dataset.dragging = "0";
+    startX = event.clientX;
+    startY = event.clientY;
+    startScrollLeft = element.scrollLeft;
+    startScrollTop = element.scrollTop;
+    const onMove = (moveEvent) => {
+      if (!isDown) {
+        return;
+      }
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (!dragging && Math.hypot(dx, dy) < 4) {
+        return;
+      }
+      dragging = true;
+      moveEvent.preventDefault();
+      element.scrollLeft = startScrollLeft - dx;
+      element.scrollTop = startScrollTop - dy;
+    };
+    const endDrag = () => {
+      if (!isDown) {
+        return;
+      }
+      isDown = false;
+      if (dragging) {
+        element.dataset.dragging = "1";
+      }
+      dragging = false;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+  });
+  element.addEventListener(
+    "click",
+    (event) => {
+      if (element.dataset.dragging === "1") {
+        event.preventDefault();
+        event.stopPropagation();
+        element.dataset.dragging = "0";
+      }
+    },
+    true
+  );
+}
+
 function updateUnlockProgress() {
   const nextThreshold = getNextThreshold();
   if (!nextThreshold) {
@@ -732,6 +928,7 @@ function renderModalUnlocks(newlyUnlocked) {
   } else {
     nextUnlocks.classList.remove("is-hidden");
     nextUnlocksLabel.classList.remove("is-hidden");
+    nextUnlocks.classList.add("is-future");
     for (const group of nextGroups) {
       renderItemCards(nextUnlocks, group.items, true);
     }
