@@ -19,11 +19,12 @@
         </div>
         <div id="particle-layer" aria-hidden="true"></div>
         <div id="rate-panel">
-          <button id="rate-btn" type="button"><span>Rate</span></button>
-          <div id="rate-hint">Get likes!</div>
+          <button id="rate-btn" type="button" aria-label="Rate">
+            <span class="sr-only">Rate</span>
+          </button>
           <div id="unlock-progress">
             <div id="unlock-progress-bar"></div>
-            <div id="unlock-progress-label">Next: 0</div>
+            <div id="unlock-progress-label">0</div>
           </div>
         </div>
       </div>
@@ -38,11 +39,17 @@
         <div id="rate-award">+0 likes</div>
         <div id="rate-total">Total: 0</div>
         <div class="modal-section">
-          <div class="modal-label">New unlocks</div>
+          <div class="modal-label">
+            <span class="modal-icon modal-icon-new" aria-hidden="true"></span>
+            <span class="sr-only">New unlocks</span>
+          </div>
           <div id="unlocked-list" class="modal-grid"></div>
         </div>
         <div class="modal-section">
-          <div class="modal-label">Next unlocks</div>
+          <div class="modal-label">
+            <span class="modal-icon modal-icon-next" aria-hidden="true"></span>
+            <span class="sr-only">Next unlocks</span>
+          </div>
           <div id="next-unlocks" class="modal-grid"></div>
         </div>
         <button id="next-theme-btn" type="button">New Theme</button>

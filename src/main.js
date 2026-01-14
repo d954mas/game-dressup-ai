@@ -9,7 +9,6 @@ const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
 const rateLabel = rateButton.querySelector("span");
-const rateHint = document.getElementById("rate-hint");
 const unlockProgressBar = document.getElementById("unlock-progress-bar");
 const unlockProgressLabel = document.getElementById("unlock-progress-label");
 const rateModal = document.getElementById("rate-modal");
@@ -81,6 +80,7 @@ rateButton.addEventListener("click", () => {
   poki.gameplayStop();
   const award = calculateLikesAward();
   state.likes += award;
+  state.lastRated = normalizeEquipped(state.equipped);
   const newlyUnlocked = unlockItems();
   updateUI();
   saveState();
@@ -126,8 +126,9 @@ function initState() {
     selectedCategory: stored?.selectedCategory || config.categories[0].id,
     cooldownEnd: stored?.cooldownEnd || null,
     cooldownDuration: stored?.cooldownDuration || null,
-  tutorialSeen: stored?.tutorialSeen || false,
-  tutorialStep: stored?.tutorialStep || "select"
+    tutorialSeen: stored?.tutorialSeen || false,
+    tutorialStep: stored?.tutorialStep || "select",
+    lastRated: stored?.lastRated || normalizeEquipped(equipped)
   };
 }
 
@@ -157,7 +158,12 @@ function buildCategoryBar() {
   for (const category of config.categories) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = category.label;
+    button.setAttribute("aria-label", category.label);
+    button.title = category.label;
+    const icon = document.createElement("span");
+    icon.className = `cat-icon cat-${category.id}`;
+    icon.setAttribute("aria-hidden", "true");
+    button.appendChild(icon);
     button.dataset.category = category.id;
     button.addEventListener("click", () => {
       ensureGameplayStart();
@@ -197,6 +203,7 @@ function renderItemGrid(categoryId) {
     image.alt = item.id;
 
     const label = document.createElement("span");
+    label.className = "sr-only";
     label.textContent = labelForItem(item, category);
 
     const isUnlocked = state.unlocked.has(item.id);
@@ -209,7 +216,13 @@ function renderItemGrid(categoryId) {
       button.classList.add("is-locked");
       const lock = document.createElement("span");
       lock.className = "lock";
-      lock.textContent = `+${item.unlock?.likes ?? 0}`;
+      const icon = document.createElement("span");
+      icon.className = "like-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const value = document.createElement("span");
+      value.textContent = `${item.unlock?.likes ?? 0}`;
+      lock.appendChild(icon);
+      lock.appendChild(value);
       button.appendChild(lock);
     }
 
@@ -256,6 +269,7 @@ function equipSingle(itemId, categoryId) {
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
+  updateRateAvailability();
   advanceTutorialAfterItem();
 }
 
@@ -272,6 +286,7 @@ function toggleAccessory(itemId, categoryId) {
   rerenderScene();
   renderItemGrid(categoryId);
   saveState();
+  updateRateAvailability();
   advanceTutorialAfterItem();
 }
 
@@ -317,6 +332,7 @@ function getEquippedItems() {
 function calculateLikesAward() {
   const themeTags = state.theme?.tags || [];
   const equippedItems = getEquippedItems();
+  const changeBonus = Math.min(3, getChangeCount()) * 2;
 
   let bonus = 0;
   for (const item of equippedItems) {
@@ -326,7 +342,7 @@ function calculateLikesAward() {
   }
 
   bonus = Math.min(bonus, 10);
-  return 10 + bonus;
+  return 10 + bonus + changeBonus;
 }
 
 function matchesTags(itemTags, themeTags) {
@@ -346,10 +362,11 @@ function unlockItems() {
 }
 
 function updateUI() {
-  likesLabel.textContent = `Likes: ${state.likes}`;
-  themeLabel.textContent = `Theme: ${state.theme?.label || "-"}`;
+  likesLabel.textContent = `${state.likes}`;
+  themeLabel.textContent = `${state.theme?.label || "-"}`;
   renderItemGrid(state.selectedCategory);
   updateUnlockProgress();
+  updateRateAvailability();
 }
 
 function pickThemeById(themeId) {
@@ -398,7 +415,8 @@ function saveState() {
     cooldownEnd: state.cooldownEnd,
     cooldownDuration: state.cooldownDuration || null,
     tutorialSeen: state.tutorialSeen,
-    tutorialStep: state.tutorialStep
+    tutorialStep: state.tutorialStep,
+    lastRated: state.lastRated
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 }
@@ -443,7 +461,7 @@ function restoreCooldown() {
 
 function updateCooldownUI() {
   if (!state.cooldownEnd) {
-    setRateReady();
+    updateRateAvailability();
     return;
   }
   const remaining = Math.max(0, state.cooldownEnd - Date.now());
@@ -453,7 +471,6 @@ function updateCooldownUI() {
   if (remaining > 0) {
     const seconds = Math.ceil(remaining / 1000);
     rateLabel.textContent = `Rate in ${seconds}s`;
-    rateHint.textContent = "Wait...";
     rateButton.classList.add("is-disabled");
     rateButton.classList.remove("is-ready");
     rateButton.disabled = true;
@@ -461,7 +478,7 @@ function updateCooldownUI() {
     state.cooldownEnd = null;
     state.cooldownDuration = null;
     saveState();
-    setRateReady();
+    updateRateAvailability();
     if (cooldownTimer) {
       clearInterval(cooldownTimer);
       cooldownTimer = null;
@@ -472,10 +489,7 @@ function updateCooldownUI() {
 function setRateReady() {
   rateButton.style.setProperty("--rate-fill", 1);
   rateLabel.textContent = "Rate";
-  rateHint.textContent = "Get likes!";
-  rateButton.classList.remove("is-disabled");
-  rateButton.disabled = false;
-  rateButton.classList.add("is-ready");
+  updateRateAvailability();
 }
 
 function setInputsDisabled(disabled) {
@@ -488,6 +502,60 @@ function ensureGameplayStart() {
     hasGameplayStarted = true;
     poki.gameplayStart();
   }
+}
+
+function updateRateAvailability() {
+  if (state.cooldownEnd && state.cooldownEnd > Date.now()) {
+    return;
+  }
+  rateButton.style.setProperty("--rate-fill", 1);
+  rateLabel.textContent = "Rate";
+  rateButton.classList.remove("is-disabled");
+  rateButton.disabled = false;
+  rateButton.classList.add("is-ready");
+}
+
+function normalizeEquipped(equipped) {
+  const normalized = {};
+  for (const category of config.categories) {
+    const value = equipped[category.id];
+    if (category.multi) {
+      normalized[category.id] = [...(value || [])].sort();
+    } else {
+      normalized[category.id] = value || null;
+    }
+  }
+  return normalized;
+}
+
+function getChangeCount() {
+  const current = normalizeEquipped(state.equipped);
+  const lastRated = state.lastRated || {};
+  let count = 0;
+
+  for (const category of config.categories) {
+    const id = category.id;
+    const currentValue = current[id];
+    const lastValue = lastRated[id];
+    if (category.multi) {
+      const currentSet = new Set(currentValue || []);
+      const lastSet = new Set(lastValue || []);
+      for (const val of currentSet) {
+        if (!lastSet.has(val)) {
+          count += 1;
+        }
+      }
+      for (const val of lastSet) {
+        if (!currentSet.has(val)) {
+          count += 1;
+        }
+      }
+    } else if (currentValue !== lastValue) {
+      count += 1;
+    }
+  }
+
+  return count;
 }
 
 function advanceTutorialAfterItem() {
@@ -549,12 +617,12 @@ function updateUnlockProgress() {
   const nextThreshold = getNextThreshold();
   if (!nextThreshold) {
     unlockProgressBar.style.setProperty("--unlock-progress", 1);
-    unlockProgressLabel.textContent = "All unlocked";
+    unlockProgressLabel.textContent = "MAX";
     return;
   }
   const progress = Math.min(state.likes / nextThreshold, 1);
   unlockProgressBar.style.setProperty("--unlock-progress", progress);
-  unlockProgressLabel.textContent = `Next: ${nextThreshold}`;
+  unlockProgressLabel.textContent = `${nextThreshold}`;
 }
 
 function getNextThreshold() {
@@ -601,7 +669,9 @@ function renderItemCards(container, list, showUnlockTag = false) {
     img.src = item.icon || item.src;
     img.alt = item.id;
     const label = document.createElement("div");
+    label.className = "sr-only";
     label.textContent = item.id.replace(/_/g, " ");
+    card.title = item.id.replace(/_/g, " ");
     if (showUnlockTag) {
       const tag = document.createElement("div");
       tag.className = "unlock-tag";
