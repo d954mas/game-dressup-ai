@@ -27,6 +27,7 @@ const battleOpponentScore = document.getElementById("battle-opponent-score");
 const battleUnlocks = document.getElementById("battle-unlocks");
 const tutorialHint = document.getElementById("tutorial-hint");
 const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
+const rateCard = document.querySelector(".rate-card");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
 const RATE_COOLDOWN_DEFAULT_MS = 30000;
@@ -465,6 +466,7 @@ function saveState() {
 
 function openRateModal(award, newlyUnlocked) {
   nextThemeButton.disabled = true;
+  nextThemeButton.classList.add("is-hidden");
   battleStatus.textContent = "Searching...";
   battleGrid.classList.add("is-hidden");
   battleUnlocks.classList.add("is-hidden");
@@ -483,6 +485,7 @@ function openRateModal(award, newlyUnlocked) {
 function closeRateModal() {
   rateModal.classList.add("is-hidden");
   rateButton.classList.remove("rate-pulse");
+  nextThemeButton.classList.remove("is-hidden");
   battleTimers.forEach((timer) => clearTimeout(timer));
   battleTimers = [];
 }
@@ -593,6 +596,7 @@ function runBattleSequence(award, newlyUnlocked) {
       burstWinSparkles();
       launchVictoryConfetti();
       nextThemeButton.disabled = false;
+      nextThemeButton.classList.remove("is-hidden");
       const applyTimer = setTimeout(() => {
         applyAwardAndUnlock(award, newlyUnlocked);
       }, 200);
@@ -816,7 +820,7 @@ function maybeShowTutorial() {
 }
 
 function initDragScroll() {
-  const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks].filter(Boolean);
+  const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
   scrollables.forEach((element) => enableDragScroll(element));
 }
 
@@ -833,7 +837,7 @@ function enableDragScroll(element) {
   });
 
   element.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) {
+    if (event.pointerType === "mouse" && event.button !== 0) {
       return;
     }
     isDown = true;
