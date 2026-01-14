@@ -10,12 +10,19 @@
     <div id="app">
       <header id="topbar">
         <div id="theme-label">Theme: Cozy Day</div>
-        <div id="status">Placeholders</div>
+        <div id="likes-label">Likes: 0</div>
       </header>
       <div id="scene-wrap">
         <canvas id="scene" width="768" height="768" aria-label="Dress up scene"></canvas>
       </div>
-      <div id="notes">This is a placeholder render of the current data set.</div>
+      <section id="controls">
+        <div id="category-bar" role="tablist" aria-label="Categories"></div>
+        <div id="item-grid" aria-live="polite"></div>
+        <div id="actions">
+          <button id="rate-btn" type="button">Rate</button>
+          <div id="last-award">Last award: +0</div>
+        </div>
+      </section>
     </div>
     <script type="module" src="src/main.js"></script>
   </body>

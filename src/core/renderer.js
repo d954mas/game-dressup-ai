@@ -78,8 +78,9 @@ export class Renderer {
       }
 
       const pivot = item.pivot || this.origin;
-      const drawX = this.origin.x - pivot.x;
-      const drawY = this.origin.y - pivot.y;
+      const offset = item.offset || { x: 0, y: 0 };
+      const drawX = this.origin.x - pivot.x + offset.x;
+      const drawY = this.origin.y - pivot.y + offset.y;
       this.ctx.drawImage(image, drawX, drawY);
     }
   }

@@ -47,9 +47,111 @@ body {
   display: block;
 }
 
-#notes {
-  width: min(92vw, 720px);
+#controls {
+  width: min(92vw, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#category-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+#category-bar button {
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid #d7c7b8;
+  background: #fff7ed;
+  color: #5b4747;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#category-bar button.is-active {
+  border-color: #caa68a;
+  background: #ffe9d1;
+  font-weight: 600;
+}
+
+#item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+
+.item-card {
+  position: relative;
+  border: 1px solid #e3d6c8;
+  background: #fffdf8;
+  border-radius: 12px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #5a4a4a;
+}
+
+.item-card img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.item-card.is-active {
+  outline: 2px solid #d7a97f;
+  background: #fff1e2;
+}
+
+.item-card.is-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.item-card .lock {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: #f2e3d6;
+  border: 1px solid #d6bca8;
+  border-radius: 999px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#rate-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: none;
+  background: #f5b98b;
+  color: #3b2a2a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#last-award {
   font-size: 12px;
   color: #6f5e5e;
-  text-align: center;
+}
+
+@media (min-width: 900px) {
+  #app {
+    gap: 16px;
+  }
+
+  #controls {
+    width: min(92vw, 820px);
+  }
 }
