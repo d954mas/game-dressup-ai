@@ -2,14 +2,20 @@ import { Renderer } from "./core/renderer.js";
 import { loadJson } from "./core/utils.js";
 
 const canvas = document.getElementById("scene");
-const themeLabel = document.getElementById("theme-label");
-const likesLabel = document.getElementById("likes-label");
+const themeLabel = document.getElementById("theme-banner");
+const likesLabel = document.querySelector("#likes-label .like-text");
 const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
 const rateButton = document.getElementById("rate-btn");
+const rateLabel = rateButton.querySelector("span");
 const lastAward = document.getElementById("last-award");
+const rateModal = document.getElementById("rate-modal");
+const rateAward = document.getElementById("rate-award");
+const rateTotal = document.getElementById("rate-total");
+const nextThemeButton = document.getElementById("next-theme-btn");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
+const RATE_COOLDOWN_MS = 30000;
 
 const config = await loadJson("./src/data/config.json");
 const itemsData = await loadJson("./src/data/items.json");
@@ -21,23 +27,40 @@ const itemById = new Map(items.map((item) => [item.id, item]));
 const renderer = new Renderer(canvas, config);
 const state = initState();
 let renderQueued = false;
+let cooldownTimer = null;
 
 buildCategoryBar();
 setSelectedCategory(state.selectedCategory || config.categories[0].id);
 updateUI();
 await renderer.preload(getEquippedItems());
 renderer.draw(getEquippedItems());
+restoreCooldown();
 
 window.addEventListener("resize", () => queueRender());
 
 rateButton.addEventListener("click", () => {
+  if (rateButton.classList.contains("is-disabled")) {
+    return;
+  }
   const award = calculateLikesAward();
   state.likes += award;
   lastAward.textContent = `Last award: +${award}`;
   unlockItems();
+  updateUI();
+  saveState();
+  openRateModal(award);
+  startCooldown();
+});
+
+nextThemeButton.addEventListener("click", () => {
+  closeRateModal();
   state.theme = pickNextTheme();
   updateUI();
   saveState();
+});
+
+rateButton.addEventListener("animationend", () => {
+  rateButton.classList.remove("rate-pulse");
 });
 
 function initState() {
@@ -59,7 +82,8 @@ function initState() {
     unlocked,
     equipped,
     theme,
-    selectedCategory: stored?.selectedCategory || config.categories[0].id
+    selectedCategory: stored?.selectedCategory || config.categories[0].id,
+    cooldownEnd: stored?.cooldownEnd || null
   };
 }
 
@@ -316,7 +340,72 @@ function saveState() {
     unlocked: [...state.unlocked],
     equipped: state.equipped,
     themeId: state.theme?.id || null,
-    selectedCategory: state.selectedCategory
+    selectedCategory: state.selectedCategory,
+    cooldownEnd: state.cooldownEnd
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function openRateModal(award) {
+  rateAward.textContent = `+${award} likes`;
+  rateTotal.textContent = `Total: ${state.likes}`;
+  rateModal.classList.remove("is-hidden");
+  rateButton.classList.add("is-disabled", "rate-pulse");
+  rateButton.disabled = true;
+}
+
+function closeRateModal() {
+  rateModal.classList.add("is-hidden");
+  rateButton.classList.remove("rate-pulse");
+}
+
+function startCooldown() {
+  state.cooldownEnd = Date.now() + RATE_COOLDOWN_MS;
+  saveState();
+  updateCooldownUI();
+  if (cooldownTimer) {
+    clearInterval(cooldownTimer);
+  }
+  cooldownTimer = setInterval(updateCooldownUI, 250);
+}
+
+function restoreCooldown() {
+  if (state.cooldownEnd && state.cooldownEnd > Date.now()) {
+    updateCooldownUI();
+    cooldownTimer = setInterval(updateCooldownUI, 250);
+  } else {
+    state.cooldownEnd = null;
+    setRateReady();
+  }
+}
+
+function updateCooldownUI() {
+  if (!state.cooldownEnd) {
+    setRateReady();
+    return;
+  }
+  const remaining = Math.max(0, state.cooldownEnd - Date.now());
+  const progress = 1 - remaining / RATE_COOLDOWN_MS;
+  rateButton.style.setProperty("--rate-fill", Math.min(Math.max(progress, 0), 1));
+  if (remaining > 0) {
+    const seconds = Math.ceil(remaining / 1000);
+    rateLabel.textContent = `Rate in ${seconds}s`;
+    rateButton.classList.add("is-disabled");
+    rateButton.disabled = true;
+  } else {
+    state.cooldownEnd = null;
+    saveState();
+    setRateReady();
+    if (cooldownTimer) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+    }
+  }
+}
+
+function setRateReady() {
+  rateButton.style.setProperty("--rate-fill", 1);
+  rateLabel.textContent = "Rate";
+  rateButton.classList.remove("is-disabled");
+  rateButton.disabled = false;
 }
