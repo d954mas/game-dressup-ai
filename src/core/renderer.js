@@ -64,8 +64,13 @@ export class Renderer {
     await Promise.all([...sources].map((src) => this.loadImage(src)));
   }
 
-  draw(items) {
+  draw(items, options = {}) {
     this.clear();
+    const breathScale = options.breathScale || 1;
+    this.ctx.save();
+    this.ctx.translate(this.origin.x, this.origin.y);
+    this.ctx.scale(breathScale, breathScale);
+    this.ctx.translate(-this.origin.x, -this.origin.y);
 
     const sorted = [...items].filter(Boolean).sort((a, b) => (a.z || 0) - (b.z || 0));
     for (const item of sorted) {
@@ -83,5 +88,7 @@ export class Renderer {
       const drawY = this.origin.y - pivot.y + offset.y;
       this.ctx.drawImage(image, drawX, drawY);
     }
+
+    this.ctx.restore();
   }
 }

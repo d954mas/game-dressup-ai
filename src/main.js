@@ -13,6 +13,7 @@ const rateModal = document.getElementById("rate-modal");
 const rateAward = document.getElementById("rate-award");
 const rateTotal = document.getElementById("rate-total");
 const nextThemeButton = document.getElementById("next-theme-btn");
+const particleLayer = document.getElementById("particle-layer");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
 const RATE_COOLDOWN_MS = 30000;
@@ -28,12 +29,14 @@ const renderer = new Renderer(canvas, config);
 const state = initState();
 let renderQueued = false;
 let cooldownTimer = null;
+let currentEquippedItems = getEquippedItems();
+let animationId = null;
 
 buildCategoryBar();
 setSelectedCategory(state.selectedCategory || config.categories[0].id);
 updateUI();
-await renderer.preload(getEquippedItems());
-renderer.draw(getEquippedItems());
+await renderer.preload(currentEquippedItems);
+startBreathing();
 restoreCooldown();
 
 window.addEventListener("resize", () => queueRender());
@@ -50,6 +53,8 @@ rateButton.addEventListener("click", () => {
   saveState();
   openRateModal(award);
   startCooldown();
+  burstHearts(award);
+  popLikes();
 });
 
 nextThemeButton.addEventListener("click", () => {
@@ -66,7 +71,7 @@ rateButton.addEventListener("animationend", () => {
 function initState() {
   const stored = loadState();
   const likes = stored?.likes ?? 0;
-  const unlocked = new Set(stored?.unlocked || []);
+  const unlocked = new Set();
 
   for (const item of items) {
     if ((item.unlock?.likes ?? 0) <= likes) {
@@ -227,7 +232,8 @@ function toggleAccessory(itemId, categoryId) {
 
 function rerenderScene() {
   const equippedItems = getEquippedItems();
-  renderer.preload(equippedItems).then(() => renderer.draw(equippedItems));
+  currentEquippedItems = equippedItems;
+  renderer.preload(equippedItems).then(() => renderer.draw(equippedItems, { breathScale: getBreathScale() }));
 }
 
 function queueRender() {
@@ -337,7 +343,6 @@ function loadState() {
 function saveState() {
   const payload = {
     likes: state.likes,
-    unlocked: [...state.unlocked],
     equipped: state.equipped,
     themeId: state.theme?.id || null,
     selectedCategory: state.selectedCategory,
@@ -408,4 +413,56 @@ function setRateReady() {
   rateLabel.textContent = "Rate";
   rateButton.classList.remove("is-disabled");
   rateButton.disabled = false;
+}
+
+function startBreathing() {
+  if (animationId) {
+    cancelAnimationFrame(animationId);
+  }
+  const start = performance.now();
+  const loop = (now) => {
+    const elapsed = (now - start) / 1000;
+    const breathScale = 1 + Math.sin(elapsed * Math.PI * 2 * 0.25) * 0.012;
+    renderer.draw(currentEquippedItems, { breathScale });
+    animationId = requestAnimationFrame(loop);
+  };
+  animationId = requestAnimationFrame(loop);
+}
+
+function getBreathScale() {
+  return 1 + Math.sin(performance.now() / 1000 * Math.PI * 2 * 0.25) * 0.012;
+}
+
+function burstHearts(award) {
+  const rect = rateButton.getBoundingClientRect();
+  const containerRect = particleLayer.getBoundingClientRect();
+  const originX = rect.left + rect.width / 2 - containerRect.left;
+  const originY = rect.top + rect.height / 2 - containerRect.top;
+  const count = Math.min(20, 6 + Math.floor(award / 2));
+
+  for (let i = 0; i < count; i += 1) {
+    const heart = document.createElement("div");
+    heart.className = "heart-particle";
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 40 + Math.random() * 60;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance - 30;
+    const rot = (Math.random() * 40 - 20).toFixed(1);
+    heart.style.left = `${originX}px`;
+    heart.style.top = `${originY}px`;
+    heart.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+    heart.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+    heart.style.setProperty("--rot", `${rot}deg`);
+    particleLayer.appendChild(heart);
+
+    heart.addEventListener("animationend", () => {
+      heart.remove();
+    });
+  }
+}
+
+function popLikes() {
+  likesLabel.classList.remove("like-pop");
+  void likesLabel.offsetWidth;
+  likesLabel.classList.add("like-pop");
 }
