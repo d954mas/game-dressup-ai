@@ -585,16 +585,12 @@ function renderModalUnlocks(newlyUnlocked) {
     nextUnlocks.textContent = "All items unlocked!";
   } else {
     for (const group of nextGroups) {
-      const tag = document.createElement("div");
-      tag.className = "modal-item unlock-tag";
-      tag.textContent = `Unlocks at ${group.threshold}`;
-      nextUnlocks.appendChild(tag);
-      renderItemCards(nextUnlocks, group.items);
+      renderItemCards(nextUnlocks, group.items, true);
     }
   }
 }
 
-function renderItemCards(container, list) {
+function renderItemCards(container, list, showUnlockTag = false) {
   for (const item of list) {
     if (!item.src) {
       continue;
@@ -606,6 +602,18 @@ function renderItemCards(container, list) {
     img.alt = item.id;
     const label = document.createElement("div");
     label.textContent = item.id.replace(/_/g, " ");
+    if (showUnlockTag) {
+      const tag = document.createElement("div");
+      tag.className = "unlock-tag";
+      const icon = document.createElement("span");
+      icon.className = "like-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const value = document.createElement("span");
+      value.textContent = `${item.unlock?.likes ?? 0}`;
+      tag.appendChild(icon);
+      tag.appendChild(value);
+      card.appendChild(tag);
+    }
     card.appendChild(img);
     card.appendChild(label);
     container.appendChild(card);

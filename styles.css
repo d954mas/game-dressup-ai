@@ -483,6 +483,7 @@ body.is-input-disabled #rate-modal {
   gap: 4px;
   font-size: 9px;
   color: #6a5143;
+  position: relative;
 }
 
 .modal-item img {
@@ -493,8 +494,27 @@ body.is-input-disabled #rate-modal {
 
 .unlock-tag {
   font-size: 9px;
-  color: #b07b5a;
-  font-weight: 600;
+  color: #8a5b3a;
+  font-weight: 700;
+  background: #f4e3d2;
+  border: 1px solid #e2c9b3;
+  border-radius: 999px;
+  padding: 2px 6px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.unlock-tag .like-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.unlock-tag .like-icon::after {
+  inset: 3px 3px 3px 3px;
 }
 
 #next-theme-btn {
