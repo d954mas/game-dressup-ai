@@ -73,7 +73,7 @@ body.is-input-disabled #rate-modal {
 #app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr);
   align-items: start;
   justify-items: center;
   gap: 10px;
@@ -170,10 +170,37 @@ body.is-input-disabled #rate-modal {
     --scene-size: min(92vw, 52vh, 520px);
     width: var(--scene-size);
     height: var(--scene-size);
+    margin-top: 8px;
   }
 
   #controls {
-    height: min(42vh, 300px);
+    height: auto;
+    max-height: min(42vh, 300px);
+  }
+}
+
+@media (max-aspect-ratio: 4/3) {
+  #app {
+    align-content: end;
+    gap: 6px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  #controls {
+    align-self: end;
+    max-height: min(42vh, 360px);
+  }
+
+  #scene-wrap {
+    margin-bottom: 0;
+    align-self: end;
+    --scene-size: min(92vw, 54vh, 680px);
+    width: var(--scene-size);
+    height: var(--scene-size);
+  }
+
+  #item-grid {
+    min-height: calc((var(--item-size) * 1.5) + (var(--item-gap) * 0.5));
   }
 }
 
@@ -364,7 +391,9 @@ body.is-input-disabled #rate-modal {
 
 #controls {
   width: min(92vw, 760px);
-  height: clamp(200px, 34vh, 340px);
+  height: auto;
+  max-height: none;
+  min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
@@ -374,6 +403,8 @@ body.is-input-disabled #rate-modal {
   background: rgba(255, 255, 255, 0.88);
   border: 2px solid #ffe0c2;
   box-shadow: 0 16px 26px var(--shadow);
+  --item-size: clamp(72px, 18vw, 98px);
+  --item-gap: 10px;
 }
 
 #category-bar {
@@ -434,8 +465,8 @@ body.is-input-disabled #rate-modal {
 
 #item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(var(--item-size), 1fr));
+  gap: var(--item-gap);
   overflow: auto;
   padding: 2px 4px 2px 2px;
   align-content: start;
@@ -443,6 +474,7 @@ body.is-input-disabled #rate-modal {
   scrollbar-width: thin;
   scrollbar-color: #e3b995 #fff4e8;
   width: 100%;
+  max-height: calc((var(--item-size) * 3) + (var(--item-gap) * 2));
 }
 
 #item-grid::-webkit-scrollbar {
@@ -1109,6 +1141,7 @@ body.is-input-disabled #rate-modal {
     grid-template-rows: minmax(0, 1fr);
     gap: 10px;
     --item-gap: 10px;
+    --item-size: clamp(64px, 10vh, 94px);
   }
 
   #category-bar {
