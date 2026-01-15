@@ -16,5 +16,16 @@
     {"id": "top", "label": "Top", "noneItemId": "top_none", "multi": false},
     {"id": "bottom", "label": "Bottom", "noneItemId": "bottom_none", "multi": false},
     {"id": "accessories", "label": "Accessories", "multi": true}
-  ]
+  ],
+  "colorPalettes": {
+    "body": [
+      {"id": "default", "color": null, "default": true},
+      {"id": "pink", "color": "#f6a6c7"},
+      {"id": "peach", "color": "#f6c3a2"},
+      {"id": "mint", "color": "#bfe8d6"},
+      {"id": "sky", "color": "#b7dcff"},
+      {"id": "cream", "color": "#f8e1c0"},
+      {"id": "lilac", "color": "#d9c7ff"}
+    ]
+  }
 }

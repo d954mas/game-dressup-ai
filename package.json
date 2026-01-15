@@ -8,7 +8,10 @@
     "build:prod": "node build.mjs --mode=prod",
     "build:dev": "node build.mjs --mode=dev",
     "dev": "live-server --port=8000 --wait=100 --open=/",
-    "dev:build": "chokidar \"index.html\" \"styles.css\" \"src/**/*\" \"assets/**/*\" -c \"node build.mjs --mode=dev\""
+    "dev:build": "chokidar \"index.html\" \"styles.css\" \"src/**/*\" \"assets/**/*\" -c \"node build.mjs --mode=dev\"",
+    "prepare:art": "node scripts/prepare-art.mjs",
+    "prepare:art:all": "node scripts/prepare-art-batch.mjs",
+    "prepare:art:script": "node scripts/prepare-art-runner.mjs"
   },
   "devDependencies": {
     "archiver": "^6.0.2",
@@ -16,6 +19,7 @@
     "chokidar-cli": "^3.0.0",
     "html-minifier-terser": "^7.2.0",
     "live-server": "^1.2.2",
+    "sharp": "^0.33.4",
     "terser": "^5.30.3"
   }
 }

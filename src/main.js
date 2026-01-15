@@ -8,6 +8,7 @@ const sceneWrap = document.getElementById("scene-wrap");
 const likesLabel = document.querySelector("#likes-label .like-text");
 const categoryBar = document.getElementById("category-bar");
 const itemGrid = document.getElementById("item-grid");
+const colorPalette = document.getElementById("color-palette");
 const rateButton = document.getElementById("rate-btn");
 const rateModal = document.getElementById("rate-modal");
 const unlockedList = document.getElementById("unlocked-list");
@@ -128,6 +129,9 @@ function initState() {
   const stored = loadState();
   const likes = stored?.likes ?? 0;
   const unlocked = new Set();
+  const baseColors = buildDefaultColors();
+  const storedColors = stored?.colors || {};
+  const colors = { ...baseColors, ...storedColors };
 
   for (const item of items) {
     if ((item.unlock?.likes ?? 0) <= likes) {
@@ -143,6 +147,7 @@ function initState() {
     unlocked,
     equipped,
     theme,
+    colors,
     selectedCategory: stored?.selectedCategory || config.categories[0].id,
     cooldownEnd: stored?.cooldownEnd || null,
     cooldownDuration: stored?.cooldownDuration || null,
@@ -174,6 +179,16 @@ function buildDefaultEquipped(unlocked) {
   return equipped;
 }
 
+function buildDefaultColors() {
+  const palettes = config.colorPalettes || {};
+  const defaults = {};
+  for (const [categoryId, palette] of Object.entries(palettes)) {
+    const defaultEntry = palette.find((entry) => entry.default) || palette[0];
+    defaults[categoryId] = defaultEntry?.color ?? null;
+  }
+  return defaults;
+}
+
 function buildCategoryBar() {
   categoryBar.innerHTML = "";
   for (const category of config.categories) {
@@ -200,7 +215,54 @@ function setSelectedCategory(categoryId) {
     button.classList.toggle("is-active", button.dataset.category === categoryId);
   }
   renderItemGrid(categoryId);
+  renderColorPalette(categoryId);
   saveState();
+}
+
+function renderColorPalette(categoryId) {
+  if (!colorPalette) {
+    return;
+  }
+  const palette = config.colorPalettes?.[categoryId];
+  if (!palette || palette.length === 0) {
+    colorPalette.classList.add("is-hidden");
+    colorPalette.innerHTML = "";
+    return;
+  }
+  colorPalette.classList.remove("is-hidden");
+  colorPalette.innerHTML = "";
+  const activeColor = state.colors?.[categoryId] ?? null;
+  for (const entry of palette) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "color-swatch";
+    button.setAttribute("aria-label", entry.id || "color");
+    if (entry.color) {
+      button.style.setProperty("--swatch-color", entry.color);
+    } else {
+      button.classList.add("is-none");
+    }
+    button.classList.toggle("is-active", activeColor === (entry.color ?? null));
+    button.addEventListener("click", () => {
+      ensureGameplayStart();
+      setCategoryColor(categoryId, entry.color ?? null);
+    });
+    colorPalette.appendChild(button);
+  }
+}
+
+function setCategoryColor(categoryId, color) {
+  if (!state.colors) {
+    state.colors = {};
+  }
+  if ((state.colors[categoryId] ?? null) === color) {
+    return;
+  }
+  state.colors[categoryId] = color;
+  rerenderScene();
+  renderColorPalette(categoryId);
+  saveState();
+  updateRateAvailability();
 }
 
 function renderItemGrid(categoryId) {
@@ -465,6 +527,7 @@ function updateUI() {
   likesLabel.textContent = `${state.likes}`;
   themeLabel.textContent = `${state.theme?.label || "-"}`;
   renderItemGrid(state.selectedCategory);
+  renderColorPalette(state.selectedCategory);
   updateUnlockProgress();
   updateRateAvailability();
 }
@@ -512,6 +575,7 @@ function saveState() {
     equipped: state.equipped,
     themeId: state.theme?.id || null,
     selectedCategory: state.selectedCategory,
+    colors: state.colors,
     cooldownEnd: state.cooldownEnd,
     cooldownDuration: state.cooldownDuration || null,
     tutorialSeen: state.tutorialSeen,
@@ -898,9 +962,10 @@ function maybeShowTutorial() {
 }
 
 function initDragScroll() {
-  const scrollables = [categoryBar, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
+  const scrollables = [categoryBar, colorPalette, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
   scrollables.forEach((element) => enableDragScroll(element));
   enableWheelScroll(categoryBar, "horizontal");
+  enableWheelScroll(colorPalette, "horizontal");
   enableWheelScroll(unlockedList, "horizontal");
   enableWheelScroll(nextUnlocks, "horizontal");
 }
@@ -1187,14 +1252,8 @@ function startBreathing() {
   if (animationId) {
     cancelAnimationFrame(animationId);
   }
-  const start = performance.now();
-  const loop = (now) => {
-    const elapsed = (now - start) / 1000;
-    const breathScale = 1 + Math.sin(elapsed * Math.PI * 2 * 0.25) * 0.012;
-    renderer.draw(currentEquippedItems, {
-      breathScale,
-      ...getActionTransform()
-    });
+  const loop = () => {
+    renderer.draw(currentEquippedItems, buildRenderOptions());
     animationId = requestAnimationFrame(loop);
   };
   animationId = requestAnimationFrame(loop);
@@ -1210,8 +1269,19 @@ function buildRenderOptions() {
     breathScale: getBreathScale(),
     squashX: action.squashX,
     squashY: action.squashY,
-    rotate: action.rotate
+    rotate: action.rotate,
+    tints: buildTintOptions()
   };
+}
+
+function buildTintOptions() {
+  const tints = {};
+  for (const [categoryId, color] of Object.entries(state.colors || {})) {
+    if (color) {
+      tints[categoryId] = color;
+    }
+  }
+  return tints;
 }
 
 function triggerEquipFeedback(itemId, sourceButton) {

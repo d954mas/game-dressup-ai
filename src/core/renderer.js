@@ -5,6 +5,7 @@ export class Renderer {
     this.designSize = options.designSize || 768;
     this.origin = options.origin || { x: this.designSize / 2, y: this.designSize / 2 };
     this.images = new Map();
+    this.tintCache = new Map();
     this.scale = 1;
     this.dpr = window.devicePixelRatio || 1;
 
@@ -72,6 +73,7 @@ export class Renderer {
     const squashX = options.squashX || 1;
     const squashY = options.squashY || 1;
     const rotate = options.rotate || 0;
+    const tints = options.tints || {};
     this.ctx.save();
     this.ctx.translate(this.origin.x, this.origin.y);
     this.ctx.scale(breathScale * squashX, breathScale * squashY);
@@ -94,7 +96,19 @@ export class Renderer {
       const offset = item.offset || { x: 0, y: 0 };
       const drawX = this.origin.x - pivot.x + offset.x;
       const drawY = this.origin.y - pivot.y + offset.y;
-      this.ctx.drawImage(image, drawX, drawY);
+      const itemScale = item.scale ?? (item.category === "body" ? 1.5 : 1);
+      const tint = tints[item.category];
+      const source = tint ? this.getTintedImage(image, tint) : image;
+      if (itemScale !== 1) {
+        this.ctx.save();
+        this.ctx.translate(this.origin.x, this.origin.y);
+        this.ctx.scale(itemScale, itemScale);
+        this.ctx.translate(-this.origin.x, -this.origin.y);
+      }
+      this.ctx.drawImage(source, drawX, drawY);
+      if (itemScale !== 1) {
+        this.ctx.restore();
+      }
     }
 
     this.ctx.restore();
@@ -117,6 +131,7 @@ export class Renderer {
     const squashX = options.squashX || 1;
     const squashY = options.squashY || 1;
     const rotate = options.rotate || 0;
+    const tints = options.tints || {};
     ctx.save();
     ctx.translate(this.origin.x, this.origin.y);
     ctx.scale(breathScale * squashX, breathScale * squashY);
@@ -138,9 +153,46 @@ export class Renderer {
       const offset = item.offset || { x: 0, y: 0 };
       const drawX = this.origin.x - pivot.x + offset.x;
       const drawY = this.origin.y - pivot.y + offset.y;
-      ctx.drawImage(image, drawX, drawY);
+      const itemScale = item.scale ?? (item.category === "body" ? 1.5 : 1);
+      const tint = tints[item.category];
+      const source = tint ? this.getTintedImage(image, tint) : image;
+      if (itemScale !== 1) {
+        ctx.save();
+        ctx.translate(this.origin.x, this.origin.y);
+        ctx.scale(itemScale, itemScale);
+        ctx.translate(-this.origin.x, -this.origin.y);
+      }
+      ctx.drawImage(source, drawX, drawY);
+      if (itemScale !== 1) {
+        ctx.restore();
+      }
     }
 
     ctx.restore();
+  }
+
+  getTintedImage(image, tint) {
+    const key = `${image.src}|${tint}`;
+    if (this.tintCache.has(key)) {
+      return this.tintCache.get(key);
+    }
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
+    if (!width || !height) {
+      return image;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(image, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    this.tintCache.set(key, canvas);
+    return canvas;
   }
 }
