@@ -279,6 +279,14 @@ export class Renderer {
     const topRight = this.transformPoint(data, data.width, 0);
     const bottomRight = this.transformPoint(data, data.width, data.height);
     const bottomLeft = this.transformPoint(data, 0, data.height);
+    const rightMiddle = {
+      x: (topRight.x + bottomRight.x) * 0.5,
+      y: (topRight.y + bottomRight.y) * 0.5
+    };
+    const bottomMiddle = {
+      x: (bottomLeft.x + bottomRight.x) * 0.5,
+      y: (bottomLeft.y + bottomRight.y) * 0.5
+    };
     const topCenter = {
       x: (topLeft.x + topRight.x) * 0.5,
       y: (topLeft.y + topRight.y) * 0.5
@@ -328,6 +336,16 @@ export class Renderer {
     ctx.stroke();
 
     ctx.beginPath();
+    ctx.arc(rightMiddle.x, rightMiddle.y, handleRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(bottomMiddle.x, bottomMiddle.y, handleRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
     ctx.arc(rotateHandle.x, rotateHandle.y, handleRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
@@ -358,4 +376,5 @@ export class Renderer {
     this.tintCache.set(key, canvas);
     return canvas;
   }
+
 }

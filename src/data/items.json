@@ -89,8 +89,8 @@
       ],
       "layer": "background",
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 384.0,
+        "y": 384.0
       },
       "unlock": {
         "likes": 0
@@ -110,8 +110,8 @@
       "icon": "assets/background/bg_sweet_party.svg",
       "id": "bg_sweet_party",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 384.0,
+        "y": 384.0
       },
       "unlock": {
         "likes": 120
@@ -131,8 +131,8 @@
         "likes": 180
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 384.0,
+        "y": 384.0
       }
     },
     {
@@ -140,8 +140,8 @@
         "likes": 240
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 384.0,
+        "y": 384.0
       },
       "id": "bg_silly_mood",
       "icon": "assets/background/bg_silly_mood.svg",
@@ -168,8 +168,8 @@
         "likes": 320
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 384.0,
+        "y": 384.0
       }
     },
     {
@@ -183,8 +183,8 @@
       "id": "body_round_pink",
       "icon": "assets/body/body_round_pink.svg",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 186.0,
+        "y": 190.0
       },
       "unlock": {
         "likes": 0
@@ -202,8 +202,8 @@
         "likes": 100
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 186.0,
+        "y": 190.0
       },
       "id": "body_round_peach",
       "icon": "assets/body/body_round_peach.svg"
@@ -212,8 +212,8 @@
       "icon": "assets/body/body_round_sky.svg",
       "id": "body_round_sky",
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 186.0,
+        "y": 190.0
       },
       "unlock": {
         "likes": 160
@@ -240,8 +240,8 @@
         "likes": 220
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 186.0,
+        "y": 190.0
       }
     },
     {
@@ -251,8 +251,8 @@
         "likes": 300
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 186.0,
+        "y": 190.0
       },
       "tags": [
         "sweet"
@@ -276,8 +276,8 @@
         "likes": 380
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 166.0,
+        "y": 240.0
       }
     },
     {
@@ -285,8 +285,8 @@
         "likes": 480
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 166.0,
+        "y": 240.0
       },
       "icon": "assets/body/body_tall_peach.svg",
       "id": "body_tall_peach",
@@ -305,8 +305,8 @@
         "likes": 600
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 166.0,
+        "y": 240.0
       },
       "tags": [
         "sleepy"
@@ -325,8 +325,8 @@
       ],
       "layer": "body",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 166.0,
+        "y": 240.0
       },
       "unlock": {
         "likes": 0
@@ -346,8 +346,8 @@
         "likes": 100
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 166.0,
+        "y": 240.0
       },
       "id": "body_tall_cream",
       "icon": "assets/body/body_tall_cream.svg"
@@ -366,8 +366,8 @@
         "likes": 160
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 216.0,
+        "y": 160.0
       }
     },
     {
@@ -381,8 +381,8 @@
       "id": "body_wide_peach",
       "icon": "assets/body/body_wide_peach.svg",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 216.0,
+        "y": 160.0
       },
       "unlock": {
         "likes": 220
@@ -399,8 +399,8 @@
       "id": "body_wide_sky",
       "icon": "assets/body/body_wide_sky.svg",
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 216.0,
+        "y": 160.0
       },
       "unlock": {
         "likes": 300
@@ -418,8 +418,8 @@
         "likes": 380
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 216.0,
+        "y": 160.0
       },
       "icon": "assets/body/body_wide_mint.svg",
       "id": "body_wide_mint"
@@ -438,8 +438,8 @@
         "likes": 480
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 216.0,
+        "y": 160.0
       }
     },
     {
@@ -456,8 +456,8 @@
         "likes": 0
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 78.0,
+        "y": 58.0
       }
     },
     {
@@ -471,8 +471,8 @@
       "id": "face_sleepy",
       "icon": "assets/face/face_sleepy.svg",
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 85.0,
+        "y": 51.0
       },
       "unlock": {
         "likes": 80
@@ -480,8 +480,8 @@
     },
     {
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 78.0,
+        "y": 58.0
       },
       "unlock": {
         "likes": 140
@@ -505,8 +505,8 @@
         "party"
       ],
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 78.0,
+        "y": 58.0
       },
       "unlock": {
         "likes": 200
@@ -528,14 +528,14 @@
         "likes": 280
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 106.0,
+        "y": 58.0
       }
     },
     {
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 190.0,
+        "y": 90.0
       },
       "unlock": {
         "likes": 0
@@ -559,8 +559,8 @@
       ],
       "layer": "top",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 162.0,
+        "y": 145.0
       },
       "unlock": {
         "likes": 120
@@ -582,8 +582,8 @@
         "likes": 200
       },
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 160.0,
+        "y": 120.0
       }
     },
     {
@@ -595,8 +595,8 @@
         "silly"
       ],
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 140.0,
+        "y": -80.0
       },
       "unlock": {
         "likes": 0
@@ -609,8 +609,8 @@
         "likes": 120
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 182.0,
+        "y": -60.0
       },
       "id": "bottom_skirt",
       "icon": "assets/bottom/bottom_skirt.svg",
@@ -629,8 +629,8 @@
         "likes": 200
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 150.0,
+        "y": -60.0
       },
       "layer": "bottom",
       "tags": [
@@ -652,8 +652,8 @@
         "likes": 0
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 85.0,
+        "y": 175.0
       },
       "id": "acc_bow",
       "icon": "assets/accessories/acc_bow.svg",
@@ -666,8 +666,8 @@
       "id": "acc_hat",
       "icon": "assets/accessories/acc_hat.svg",
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 139.0,
+        "y": 299.0
       },
       "unlock": {
         "likes": 100
@@ -689,8 +689,8 @@
         "silly"
       ],
       "pivot": {
-        "x": 384,
-        "y": 384
+        "x": 105.0,
+        "y": 85.0
       },
       "unlock": {
         "likes": 180
@@ -705,8 +705,8 @@
         "likes": 260
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 69.0,
+        "y": 179.0
       },
       "layer": "accessories",
       "tags": [
@@ -723,8 +723,8 @@
         "likes": 360
       },
       "pivot": {
-        "y": 384,
-        "x": 384
+        "x": 146.0,
+        "y": -34.0
       },
       "layer": "accessories",
       "tags": [
