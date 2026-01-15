@@ -16,7 +16,9 @@ const mode = process.argv.includes("--mode=dev") ? "dev" : "prod";
 await fs.rm(buildDir, { recursive: true, force: true });
 await fs.mkdir(buildDir, { recursive: true });
 
-await copyDir(path.join(rootDir, "assets"), path.join(buildDir, "assets"));
+await copyDir(path.join(rootDir, "assets"), path.join(buildDir, "assets"), {
+  ignore: new Set(["sources"])
+});
 await copyDir(path.join(rootDir, "src"), path.join(buildDir, "src"));
 
 if (mode === "prod") {
@@ -33,14 +35,18 @@ await zipBuild(buildDir, zipPath);
 console.log(`Mode: ${mode}`);
 console.log(`Wrote ${zipPath}`);
 
-async function copyDir(src, dest) {
+async function copyDir(src, dest, options = {}) {
+  const ignore = options.ignore || new Set();
   const entries = await fs.readdir(src, { withFileTypes: true });
   await fs.mkdir(dest, { recursive: true });
   for (const entry of entries) {
+    if (ignore.has(entry.name)) {
+      continue;
+    }
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
-      await copyDir(srcPath, destPath);
+      await copyDir(srcPath, destPath, options);
     } else {
       await fs.copyFile(srcPath, destPath);
     }

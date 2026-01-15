@@ -1,0 +1,9 @@
+{
+  "themes": [
+    {"id": "cozy_day", "label": "Cozy Day", "tags": ["cozy"], "backgroundId": "bg_cozy_day"},
+    {"id": "sweet_party", "label": "Sweet Party", "tags": ["party", "sweet"], "backgroundId": "bg_sweet_party"},
+    {"id": "sleepy_time", "label": "Sleepy Time", "tags": ["sleepy"], "backgroundId": "bg_sleepy_time"},
+    {"id": "silly_mood", "label": "Silly Mood", "tags": ["silly"], "backgroundId": "bg_silly_mood"},
+    {"id": "candy_dream", "label": "Candy Dream", "tags": ["candy", "sweet"], "backgroundId": "bg_candy_dream"}
+  ]
+}

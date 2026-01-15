@@ -1,0 +1,1 @@
+export async function loadJson(o){const t=await fetch(o);if(!t.ok)throw new Error(`Failed to load ${o}: ${t.status}`);return t.json()}
