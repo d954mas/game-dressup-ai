@@ -24,6 +24,79 @@
             <span class="sr-only">Rate</span>
           </button>
         </div>
+        <div id="debug-panel" class="debug-panel">
+          <button id="debug-toggle" type="button" class="debug-toggle" aria-label="Debug menu">
+            DBG
+          </button>
+          <div class="debug-panel-body">
+            <label class="debug-switch">
+              <input id="debug-enable" type="checkbox" />
+              Edit
+            </label>
+            <div class="debug-selected">
+              Selected: <span id="debug-selected-label">none</span>
+            </div>
+            <label class="debug-switch">
+              <input id="debug-snap" type="checkbox" checked />
+              Snap px
+            </label>
+            <div id="debug-dirty" class="debug-dirty is-hidden">Unsaved: 0</div>
+            <div class="debug-actions">
+              <button id="debug-export" type="button">Export items.json</button>
+              <button id="debug-copy" type="button">Copy overrides</button>
+              <button id="debug-reset-all" type="button">Reset all</button>
+            </div>
+          </div>
+        </div>
+        <div id="debug-editor" class="debug-editor is-hidden" role="dialog" aria-label="Item debug editor">
+          <div class="debug-editor-header">
+            <div>Item: <span id="debug-item-id">none</span></div>
+            <button id="debug-close-editor" type="button" aria-label="Close debug editor">x</button>
+          </div>
+          <div class="debug-editor-grid">
+            <label>
+              Offset X
+              <input id="debug-offset-x" type="number" step="0.1" inputmode="decimal" />
+            </label>
+            <label>
+              Offset Y
+              <input id="debug-offset-y" type="number" step="0.1" inputmode="decimal" />
+            </label>
+            <label>
+              Rotation
+              <input id="debug-rotation" type="number" step="0.1" inputmode="decimal" />
+            </label>
+            <label>
+              Scale
+              <input id="debug-scale" type="number" step="0.01" inputmode="decimal" />
+            </label>
+            <label>
+              Pivot X
+              <input id="debug-pivot-x" type="number" step="0.001" min="0" max="1" inputmode="decimal" />
+            </label>
+            <label>
+              Pivot Y
+              <input id="debug-pivot-y" type="number" step="0.001" min="0" max="1" inputmode="decimal" />
+            </label>
+          </div>
+          <div class="debug-pivot-presets">
+            <div class="debug-pivot-label">Pivot presets</div>
+            <div class="debug-pivot-grid">
+              <button type="button" data-pivot-preset="0,0">TL</button>
+              <button type="button" data-pivot-preset="0.5,0">TC</button>
+              <button type="button" data-pivot-preset="1,0">TR</button>
+              <button type="button" data-pivot-preset="0,0.5">ML</button>
+              <button type="button" data-pivot-preset="0.5,0.5">MC</button>
+              <button type="button" data-pivot-preset="1,0.5">MR</button>
+              <button type="button" data-pivot-preset="0,1">BL</button>
+              <button type="button" data-pivot-preset="0.5,1">BC</button>
+              <button type="button" data-pivot-preset="1,1">BR</button>
+            </div>
+          </div>
+          <div class="debug-editor-actions">
+            <button id="debug-reset-item" type="button">Reset item</button>
+          </div>
+        </div>
       </div>
       <section id="controls">
         <div id="category-bar" role="tablist" aria-label="Categories"></div>

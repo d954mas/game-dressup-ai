@@ -30,8 +30,28 @@ const battleUnlocks = document.getElementById("battle-unlocks");
 const tutorialHint = document.getElementById("tutorial-hint");
 const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
 const rateCard = document.querySelector(".rate-card");
+const debugToggle = document.getElementById("debug-toggle");
+const debugPanel = document.getElementById("debug-panel");
+const debugEnable = document.getElementById("debug-enable");
+const debugSelectedLabel = document.getElementById("debug-selected-label");
+const debugSnap = document.getElementById("debug-snap");
+const debugDirty = document.getElementById("debug-dirty");
+const debugEditor = document.getElementById("debug-editor");
+const debugItemId = document.getElementById("debug-item-id");
+const debugOffsetX = document.getElementById("debug-offset-x");
+const debugOffsetY = document.getElementById("debug-offset-y");
+const debugRotation = document.getElementById("debug-rotation");
+const debugScale = document.getElementById("debug-scale");
+const debugPivotX = document.getElementById("debug-pivot-x");
+const debugPivotY = document.getElementById("debug-pivot-y");
+const debugReset = document.getElementById("debug-reset-item");
+const debugResetAll = document.getElementById("debug-reset-all");
+const debugCloseEditor = document.getElementById("debug-close-editor");
+const debugExport = document.getElementById("debug-export");
+const debugCopy = document.getElementById("debug-copy");
 
 const STORAGE_KEY = "marshmallow_dressup_v1";
+const DEBUG_STORAGE_KEY = "marshmallow_debug_overrides_v1";
 const RATE_COOLDOWN_DEFAULT_MS = 30000;
 const RATE_COOLDOWN_EARLY_MS = 15000;
 
@@ -39,12 +59,25 @@ const config = await loadJson("./src/data/config.json");
 const itemsData = await loadJson("./src/data/items.json");
 const themesData = await loadJson("./src/data/themes.json");
 
+const baseItemData = captureBaseItemData(itemsData.items);
+const itemOverrides = loadItemOverrides();
+applyItemOverrides(itemsData.items, itemOverrides);
 const items = itemsData.items;
 const itemById = new Map(items.map((item) => [item.id, item]));
 
 const renderer = new Renderer(canvas, config);
 const poki = createPokiSdk();
 const state = initState();
+const debugState = {
+  enabled: false,
+  selectedId: null,
+  dragMode: null,
+  dragPointerId: null,
+  dragStart: null,
+  overrides: itemOverrides,
+  freezePose: true,
+  snapToPixel: true
+};
 let renderQueued = false;
 let cooldownTimer = null;
 let currentEquippedItems = getEquippedItems();
@@ -65,6 +98,7 @@ restoreCooldown();
 poki.ready.catch(() => {});
 maybeShowTutorial();
 initDragScroll();
+initDebugTools();
 
 window.addEventListener("resize", () => {
   queueRender();
@@ -85,7 +119,9 @@ window.addEventListener(
       target.closest("#category-bar") ||
       target.closest("#item-grid") ||
       target.closest(".modal-grid") ||
-      target.closest(".modal-card")
+      target.closest(".modal-card") ||
+      target.closest("#debug-panel") ||
+      target.closest("#debug-editor")
     ) {
       return;
     }
@@ -336,6 +372,9 @@ function renderItemGrid(categoryId) {
       } else {
         equipSingle(item.id, categoryId, button);
       }
+      if (debugState.enabled) {
+        selectDebugItem(item.id, { openEditor: true });
+      }
     });
 
     itemGrid.appendChild(button);
@@ -406,7 +445,7 @@ function rerenderScene() {
   currentEquippedItems = equippedItems;
   renderer
     .preload(equippedItems)
-    .then(() => renderer.draw(equippedItems, buildRenderOptions()));
+    .then(() => renderer.draw(equippedItems, buildRenderOptions({ includeDebug: true })));
 }
 
 function queueRender() {
@@ -1253,7 +1292,7 @@ function startBreathing() {
     cancelAnimationFrame(animationId);
   }
   const loop = () => {
-    renderer.draw(currentEquippedItems, buildRenderOptions());
+    renderer.draw(currentEquippedItems, buildRenderOptions({ includeDebug: true }));
     animationId = requestAnimationFrame(loop);
   };
   animationId = requestAnimationFrame(loop);
@@ -1263,14 +1302,17 @@ function getBreathScale() {
   return 1 + Math.sin(performance.now() / 1000 * Math.PI * 2 * 0.25) * 0.012;
 }
 
-function buildRenderOptions() {
+function buildRenderOptions(options = {}) {
   const action = getActionTransform();
+  const useStaticPose = debugState.enabled && debugState.freezePose;
+  const debugOptions = options.includeDebug ? buildDebugRenderOptions() : null;
   return {
-    breathScale: getBreathScale(),
-    squashX: action.squashX,
-    squashY: action.squashY,
-    rotate: action.rotate,
-    tints: buildTintOptions()
+    breathScale: useStaticPose ? 1 : getBreathScale(),
+    squashX: useStaticPose ? 1 : action.squashX,
+    squashY: useStaticPose ? 1 : action.squashY,
+    rotate: useStaticPose ? 0 : action.rotate,
+    tints: buildTintOptions(),
+    debug: debugOptions
   };
 }
 
@@ -1282,6 +1324,668 @@ function buildTintOptions() {
     }
   }
   return tints;
+}
+
+function initDebugTools() {
+  if (!debugToggle || !debugPanel || !debugEnable) {
+    return;
+  }
+  debugToggle.addEventListener("click", () => {
+    debugPanel.classList.toggle("is-open");
+  });
+
+  debugEnable.addEventListener("change", () => {
+    debugState.enabled = debugEnable.checked;
+    document.body.classList.toggle("is-debug", debugState.enabled);
+    if (!debugState.enabled) {
+      debugState.selectedId = null;
+      hideDebugEditor();
+    }
+    updateDebugSelectionLabel();
+    rerenderScene();
+  });
+
+  if (debugSnap) {
+    debugSnap.checked = debugState.snapToPixel;
+    debugSnap.addEventListener("change", () => {
+      debugState.snapToPixel = debugSnap.checked;
+      if (debugState.snapToPixel) {
+        snapSelectedItemToPixel();
+      }
+    });
+  }
+
+  debugExport?.addEventListener("click", () => exportItemsJson());
+  debugCopy?.addEventListener("click", () => copyOverridesJson());
+  debugReset?.addEventListener("click", () => resetSelectedDebugItem());
+  debugResetAll?.addEventListener("click", () => resetAllDebugItems());
+  debugCloseEditor?.addEventListener("click", () => hideDebugEditor());
+  const presetButtons = debugEditor?.querySelectorAll("[data-pivot-preset]") || [];
+  for (const button of presetButtons) {
+    button.addEventListener("click", async () => {
+      const value = button.dataset.pivotPreset;
+      if (!value) {
+        return;
+      }
+      const [xFactor, yFactor] = value.split(",").map((part) => Number(part));
+      if (!Number.isFinite(xFactor) || !Number.isFinite(yFactor)) {
+        return;
+      }
+      await applyPivotPreset(xFactor, yFactor);
+    });
+  }
+
+  const inputs = [debugOffsetX, debugOffsetY, debugRotation, debugScale, debugPivotX, debugPivotY];
+  for (const input of inputs) {
+    if (!input) {
+      continue;
+    }
+    input.addEventListener("input", handleDebugInputChange);
+  }
+
+  canvas.addEventListener("pointerdown", onDebugPointerDown);
+  canvas.addEventListener("pointermove", onDebugPointerMove);
+  canvas.addEventListener("pointerup", onDebugPointerUp);
+  canvas.addEventListener("pointercancel", onDebugPointerUp);
+  canvas.addEventListener("pointerleave", onDebugPointerUp);
+
+  updateDebugSelectionLabel();
+  updateDebugDirtyIndicator();
+}
+
+function buildDebugRenderOptions() {
+  if (!debugState.enabled) {
+    return null;
+  }
+  const selectedItem = getSelectedDebugItem();
+  return {
+    enabled: Boolean(selectedItem),
+    selectedItem,
+    handleRadius: 9,
+    rotateHandleOffset: 28
+  };
+}
+
+function getSelectedDebugItem() {
+  if (!debugState.selectedId) {
+    return null;
+  }
+  return itemById.get(debugState.selectedId) || null;
+}
+
+function selectDebugItem(itemId, options = {}) {
+  if (!debugState.enabled) {
+    return;
+  }
+  if (!itemId) {
+    debugState.selectedId = null;
+    hideDebugEditor();
+    updateDebugSelectionLabel();
+    return;
+  }
+  debugState.selectedId = itemId;
+  const item = getSelectedDebugItem();
+  if (item?.src) {
+    ensureItemImage(item).finally(() => {
+      updateDebugEditorFields();
+      updateDebugSelectionLabel();
+      if (options.openEditor !== false) {
+        showDebugEditor();
+      }
+      rerenderScene();
+    });
+    return;
+  }
+  updateDebugEditorFields();
+  updateDebugSelectionLabel();
+  if (options.openEditor !== false) {
+    showDebugEditor();
+  }
+  rerenderScene();
+}
+
+function updateDebugSelectionLabel() {
+  if (!debugSelectedLabel) {
+    return;
+  }
+  const item = getSelectedDebugItem();
+  debugSelectedLabel.textContent = item ? item.id : "none";
+}
+
+function updateDebugDirtyIndicator() {
+  if (!debugDirty) {
+    return;
+  }
+  const count = getOverrideCount();
+  debugDirty.textContent = `Unsaved: ${count}`;
+  debugDirty.classList.toggle("is-hidden", count === 0);
+}
+
+function showDebugEditor() {
+  if (!debugEditor) {
+    return;
+  }
+  debugEditor.classList.remove("is-hidden");
+}
+
+function hideDebugEditor() {
+  if (!debugEditor) {
+    return;
+  }
+  debugEditor.classList.add("is-hidden");
+}
+
+function updateDebugEditorFields() {
+  const item = getSelectedDebugItem();
+  if (!item || !debugEditor) {
+    return;
+  }
+  const offset = item.offset || { x: 0, y: 0 };
+  const pivot = getItemPivotNormalized(item) || { x: 0.5, y: 0.5 };
+  const rotation = item.rotation || 0;
+  const scale = getItemScaleValue(item);
+  if (debugItemId) {
+    debugItemId.textContent = item.id;
+  }
+  if (debugOffsetX) {
+    debugOffsetX.value = offset.x.toFixed(2);
+  }
+  if (debugOffsetY) {
+    debugOffsetY.value = offset.y.toFixed(2);
+  }
+  if (debugRotation) {
+    debugRotation.value = rotation.toFixed(2);
+  }
+  if (debugScale) {
+    debugScale.value = scale.toFixed(3);
+  }
+  if (debugPivotX) {
+    debugPivotX.value = pivot.x.toFixed(3);
+  }
+  if (debugPivotY) {
+    debugPivotY.value = pivot.y.toFixed(3);
+  }
+}
+
+async function applyPivotPreset(xFactor, yFactor) {
+  const item = getSelectedDebugItem();
+  if (!item) {
+    return;
+  }
+  item.pivot = {
+    x: xFactor,
+    y: yFactor
+  };
+  if (debugState.snapToPixel && item.src) {
+    await ensureItemImage(item);
+    snapItemValues(item);
+  }
+  updateItemOverride(item);
+  updateDebugEditorFields();
+  rerenderScene();
+}
+
+async function ensureItemImage(item) {
+  const cached = renderer.images.get(item.src);
+  if (cached) {
+    return cached;
+  }
+  try {
+    return await renderer.loadImage(item.src);
+  } catch {
+    return null;
+  }
+}
+
+function handleDebugInputChange() {
+  const item = getSelectedDebugItem();
+  if (!item) {
+    return;
+  }
+  const offset = item.offset || { x: 0, y: 0 };
+  const pivot = getItemPivotNormalized(item) || { x: 0.5, y: 0.5 };
+  item.offset = {
+    x: readNumber(debugOffsetX, offset.x),
+    y: readNumber(debugOffsetY, offset.y)
+  };
+  item.rotation = readNumber(debugRotation, item.rotation || 0);
+  item.scale = clamp(readNumber(debugScale, getItemScaleValue(item)), 0.1, 4);
+  item.pivot = {
+    x: clamp(readNumber(debugPivotX, pivot.x), 0, 1),
+    y: clamp(readNumber(debugPivotY, pivot.y), 0, 1)
+  };
+  if (debugState.snapToPixel) {
+    snapItemValues(item);
+  }
+  updateItemOverride(item);
+  rerenderScene();
+}
+
+function readNumber(input, fallback) {
+  if (!input) {
+    return fallback;
+  }
+  const value = Number(input.value);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getItemScaleValue(item) {
+  if (typeof item.scale === "number") {
+    return item.scale;
+  }
+  return item.category === "body" ? 1.5 : 1;
+}
+
+function onDebugPointerDown(event) {
+  if (!debugState.enabled) {
+    return;
+  }
+  const point = renderer.clientToDesign(event.clientX, event.clientY);
+  const selectedItem = getSelectedDebugItem();
+  const handles = selectedItem ? getDebugHandles(selectedItem) : null;
+  const handleHit = handles ? getHandleHit(handles, point) : null;
+  if (handleHit && selectedItem) {
+    startDebugDrag(event, selectedItem, handleHit, point);
+    return;
+  }
+
+  if (selectedItem && renderer.isPointInItem(selectedItem, point.x, point.y)) {
+    startDebugDrag(event, selectedItem, "move", point);
+    return;
+  }
+
+  const hitItem = renderer.hitTest(currentEquippedItems, point.x, point.y);
+  if (hitItem) {
+    selectDebugItem(hitItem.id);
+  }
+}
+
+function onDebugPointerMove(event) {
+  if (!debugState.enabled || debugState.dragPointerId !== event.pointerId) {
+    return;
+  }
+  const item = getSelectedDebugItem();
+  if (!item || !debugState.dragStart) {
+    return;
+  }
+  const point = renderer.clientToDesign(event.clientX, event.clientY);
+  const { pivot, offset, rotation, scale, startPoint, mode } = debugState.dragStart;
+
+  if (mode === "move") {
+    item.offset = {
+      x: offset.x + (point.x - startPoint.x),
+      y: offset.y + (point.y - startPoint.y)
+    };
+  } else if (mode === "rotate") {
+    const startAngle = Math.atan2(startPoint.y - pivot.y, startPoint.x - pivot.x);
+    const angle = Math.atan2(point.y - pivot.y, point.x - pivot.x);
+    item.rotation = rotation + (angle - startAngle) * (180 / Math.PI);
+  } else if (mode === "scale") {
+    const startDist = Math.hypot(startPoint.x - pivot.x, startPoint.y - pivot.y) || 1;
+    const currentDist = Math.hypot(point.x - pivot.x, point.y - pivot.y);
+    item.scale = clamp(scale * (currentDist / startDist), 0.1, 4);
+  }
+
+  if (debugState.snapToPixel) {
+    snapItemValues(item);
+  }
+  updateDebugEditorFields();
+  updateItemOverride(item);
+  rerenderScene();
+}
+
+function onDebugPointerUp(event) {
+  if (debugState.dragPointerId !== event.pointerId) {
+    return;
+  }
+  debugState.dragPointerId = null;
+  debugState.dragMode = null;
+  debugState.dragStart = null;
+  if (canvas.hasPointerCapture?.(event.pointerId)) {
+    canvas.releasePointerCapture(event.pointerId);
+  }
+}
+
+function startDebugDrag(event, item, mode, point) {
+  const offset = item.offset || { x: 0, y: 0 };
+  debugState.dragMode = mode;
+  debugState.dragPointerId = event.pointerId;
+  debugState.dragStart = {
+    mode,
+    startPoint: point,
+    pivot: { x: renderer.origin.x + offset.x, y: renderer.origin.y + offset.y },
+    offset: { ...offset },
+    rotation: item.rotation || 0,
+    scale: getItemScaleValue(item)
+  };
+  canvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+}
+
+function getDebugHandles(item) {
+  const data = renderer.getItemTransformData(item);
+  if (!data) {
+    return null;
+  }
+  const topLeft = renderer.transformPoint(data, 0, 0);
+  const topRight = renderer.transformPoint(data, data.width, 0);
+  const bottomRight = renderer.transformPoint(data, data.width, data.height);
+  const bottomLeft = renderer.transformPoint(data, 0, data.height);
+  const topCenter = {
+    x: (topLeft.x + topRight.x) * 0.5,
+    y: (topLeft.y + topRight.y) * 0.5
+  };
+  const pivot = { x: data.targetX, y: data.targetY };
+  const toTop = { x: topCenter.x - pivot.x, y: topCenter.y - pivot.y };
+  const length = Math.hypot(toTop.x, toTop.y) || 1;
+  const rotateHandle = {
+    x: topCenter.x + (toTop.x / length) * 28,
+    y: topCenter.y + (toTop.y / length) * 28
+  };
+  return {
+    bottomRight,
+    rotateHandle
+  };
+}
+
+function getHandleHit(handles, point) {
+  if (!handles) {
+    return null;
+  }
+  const radius = 12;
+  if (distance(handles.rotateHandle, point) <= radius) {
+    return "rotate";
+  }
+  if (distance(handles.bottomRight, point) <= radius) {
+    return "scale";
+  }
+  return null;
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function resetSelectedDebugItem() {
+  const item = getSelectedDebugItem();
+  if (!item) {
+    return;
+  }
+  const base = baseItemData.get(item.id);
+  if (!base) {
+    return;
+  }
+  applyBaseItem(item, base);
+  updateItemOverride(item);
+  updateDebugEditorFields();
+  rerenderScene();
+}
+
+function resetAllDebugItems() {
+  for (const item of items) {
+    const base = baseItemData.get(item.id);
+    if (!base) {
+      continue;
+    }
+    applyBaseItem(item, base);
+  }
+  debugState.overrides = {};
+  saveItemOverrides();
+  updateDebugDirtyIndicator();
+  updateDebugEditorFields();
+  rerenderScene();
+}
+
+function applyBaseItem(item, base) {
+  if (base.offset) {
+    item.offset = { ...base.offset };
+  } else {
+    delete item.offset;
+  }
+  if (base.rotation != null) {
+    item.rotation = base.rotation;
+  } else {
+    delete item.rotation;
+  }
+  if (base.scale != null) {
+    item.scale = base.scale;
+  } else {
+    delete item.scale;
+  }
+  if (base.pivot) {
+    item.pivot = { ...base.pivot };
+  } else {
+    delete item.pivot;
+  }
+}
+
+function isNormalizedPivot(pivot) {
+  return (
+    pivot &&
+    typeof pivot.x === "number" &&
+    typeof pivot.y === "number" &&
+    pivot.x >= 0 &&
+    pivot.x <= 1 &&
+    pivot.y >= 0 &&
+    pivot.y <= 1
+  );
+}
+
+function getItemImageSize(item) {
+  if (!item?.src) {
+    return null;
+  }
+  const image = renderer.images.get(item.src);
+  if (!image) {
+    return null;
+  }
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  if (!width || !height) {
+    return null;
+  }
+  return { width, height };
+}
+
+function getItemPivotNormalized(item) {
+  if (!item?.pivot) {
+    return null;
+  }
+  if (isNormalizedPivot(item.pivot)) {
+    return { x: item.pivot.x, y: item.pivot.y };
+  }
+  const size = getItemImageSize(item);
+  if (!size) {
+    return { x: item.pivot.x, y: item.pivot.y };
+  }
+  return {
+    x: item.pivot.x / size.width,
+    y: item.pivot.y / size.height
+  };
+}
+
+function snapItemValues(item) {
+  if (item.offset) {
+    item.offset.x = Math.round(item.offset.x);
+    item.offset.y = Math.round(item.offset.y);
+  }
+  if (item.pivot) {
+    const size = getItemImageSize(item);
+    if (size && isNormalizedPivot(item.pivot)) {
+      const px = Math.round(item.pivot.x * size.width);
+      const py = Math.round(item.pivot.y * size.height);
+      item.pivot.x = size.width ? px / size.width : item.pivot.x;
+      item.pivot.y = size.height ? py / size.height : item.pivot.y;
+    } else if (size && !isNormalizedPivot(item.pivot)) {
+      item.pivot.x = Math.round(item.pivot.x);
+      item.pivot.y = Math.round(item.pivot.y);
+    } else {
+      item.pivot.x = Math.round(item.pivot.x * 1000) / 1000;
+      item.pivot.y = Math.round(item.pivot.y * 1000) / 1000;
+    }
+  }
+  if (typeof item.rotation === "number") {
+    item.rotation = Math.round(item.rotation);
+  }
+  if (typeof item.scale === "number") {
+    item.scale = Math.round(item.scale * 1000) / 1000;
+  }
+}
+
+function snapSelectedItemToPixel() {
+  const item = getSelectedDebugItem();
+  if (!item) {
+    return;
+  }
+  snapItemValues(item);
+  updateItemOverride(item);
+  updateDebugEditorFields();
+  rerenderScene();
+}
+
+function updateItemOverride(item) {
+  const base = baseItemData.get(item.id);
+  if (!base) {
+    return;
+  }
+  const override = buildOverrideFromItem(item, base);
+  if (override) {
+    debugState.overrides[item.id] = override;
+  } else {
+    delete debugState.overrides[item.id];
+  }
+  saveItemOverrides();
+  updateDebugDirtyIndicator();
+}
+
+function buildOverrideFromItem(item, base) {
+  const override = {};
+  const baseOffset = base.offset || { x: 0, y: 0 };
+  const basePivot = base.pivot || renderer.origin;
+  const baseRotation = base.rotation ?? 0;
+  const baseScale = base.scale ?? (item.category === "body" ? 1.5 : 1);
+  const offset = item.offset || { x: 0, y: 0 };
+  const pivot = item.pivot || renderer.origin;
+  const rotation = item.rotation || 0;
+  const scale = getItemScaleValue(item);
+  const size = getItemImageSize(item);
+  const normalizedPivot = getItemPivotNormalized(item);
+  let normalizedBasePivot = null;
+  if (base.pivot && size) {
+    normalizedBasePivot = isNormalizedPivot(base.pivot)
+      ? { x: base.pivot.x, y: base.pivot.y }
+      : { x: base.pivot.x / size.width, y: base.pivot.y / size.height };
+  } else if (base.pivot) {
+    normalizedBasePivot = base.pivot;
+  }
+
+  if (!near(offset.x, baseOffset.x) || !near(offset.y, baseOffset.y)) {
+    override.offset = { x: offset.x, y: offset.y };
+  }
+  if (!near(rotation, baseRotation)) {
+    override.rotation = rotation;
+  }
+  if (!near(scale, baseScale)) {
+    override.scale = scale;
+  }
+  if (normalizedPivot && normalizedBasePivot) {
+    if (
+      !near(normalizedPivot.x, normalizedBasePivot.x) ||
+      !near(normalizedPivot.y, normalizedBasePivot.y)
+    ) {
+      override.pivot = { x: normalizedPivot.x, y: normalizedPivot.y };
+    }
+  } else if (!near(pivot.x, basePivot.x) || !near(pivot.y, basePivot.y)) {
+    override.pivot = { x: pivot.x, y: pivot.y };
+  }
+
+  return Object.keys(override).length ? override : null;
+}
+
+function near(a, b) {
+  return Math.abs(a - b) <= 0.001;
+}
+
+function loadItemOverrides() {
+  const raw = localStorage.getItem(DEBUG_STORAGE_KEY);
+  if (!raw) {
+    return {};
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveItemOverrides() {
+  localStorage.setItem(DEBUG_STORAGE_KEY, JSON.stringify(debugState.overrides || {}));
+}
+
+function applyItemOverrides(itemsList, overrides) {
+  if (!overrides) {
+    return;
+  }
+  for (const item of itemsList) {
+    const override = overrides[item.id];
+    if (!override) {
+      continue;
+    }
+    if (override.offset) {
+      item.offset = { ...override.offset };
+    }
+    if (override.rotation != null) {
+      item.rotation = override.rotation;
+    }
+    if (override.scale != null) {
+      item.scale = override.scale;
+    }
+    if (override.pivot) {
+      item.pivot = { ...override.pivot };
+    }
+  }
+}
+
+function captureBaseItemData(itemsList) {
+  const base = new Map();
+  for (const item of itemsList) {
+    base.set(item.id, {
+      offset: item.offset ? { ...item.offset } : null,
+      rotation: item.rotation ?? null,
+      scale: item.scale ?? null,
+      pivot: item.pivot ? { ...item.pivot } : null
+    });
+  }
+  return base;
+}
+
+function getOverrideCount() {
+  return Object.keys(debugState.overrides || {}).length;
+}
+
+function exportItemsJson() {
+  const data = JSON.stringify({ items }, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "items.json";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+async function copyOverridesJson() {
+  const data = JSON.stringify(debugState.overrides || {}, null, 2);
+  try {
+    await navigator.clipboard.writeText(data);
+  } catch {
+    window.prompt("Copy overrides JSON", data);
+  }
 }
 
 function triggerEquipFeedback(itemId, sourceButton) {
