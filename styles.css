@@ -2096,6 +2096,50 @@ body.is-input-disabled #rate-modal {
     height: 70%;
   }
 }
+
+@media (min-aspect-ratio: 4/3) and (max-height: 400px) {
+  #app {
+    padding: calc(env(safe-area-inset-top) + 4px) 8px calc(env(safe-area-inset-bottom) + 4px);
+    gap: 6px 10px;
+  }
+
+  #scene-wrap {
+    --scene-size: min(78vh, calc(100vw - var(--controls-width) - 20px));
+    padding: 8px;
+  }
+
+  #controls {
+    width: clamp(180px, 30vw, 260px);
+    gap: 6px;
+    --item-gap: 6px;
+    --item-size: clamp(52px, 9vh, 72px);
+  }
+
+  #category-bar button {
+    padding: 5px 6px;
+    font-size: 10px;
+    min-height: 38px;
+  }
+
+  #item-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .item-card {
+    padding: 5px;
+    font-size: 8px;
+  }
+
+  .item-card img {
+    width: 68%;
+    height: 68%;
+  }
+
+  #rate-panel {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+}
 #category-bar .cat-icon {
   width: 30px;
   height: 30px;

@@ -1893,7 +1893,7 @@ function handleDebugInputChange() {
     y: readNumber(debugOffsetY, offset.y)
   };
   item.rotation = readNumber(debugRotation, item.rotation || 0);
-  item.scale = clamp(readNumber(debugScale, getItemScaleValue(item)), 0.1, 4);
+  item.scale = readNumber(debugScale, getItemScaleValue(item));
   item.pivot = {
     x: clamp(readNumber(debugPivotX, pivot.x), 0, 1),
     y: clamp(readNumber(debugPivotY, pivot.y), 0, 1)
@@ -1915,6 +1915,14 @@ function readNumber(input, fallback) {
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
+}
+
+function getScaleRatio(currentProj, startProj) {
+  const startAbs = Math.abs(startProj);
+  if (startAbs < 0.001) {
+    return 1;
+  }
+  return currentProj / startProj;
 }
 
 function getItemScaleValue(item) {
@@ -1996,20 +2004,25 @@ function onDebugPointerMove(event) {
     const angle = Math.atan2(point.y - pivot.y, point.x - pivot.x);
     item.rotation = rotation + (angle - startAngle) * (180 / Math.PI);
   } else if (mode === "scale") {
-    const startDist = Math.hypot(startPoint.x - pivot.x, startPoint.y - pivot.y) || 1;
-    const currentDist = Math.hypot(point.x - pivot.x, point.y - pivot.y);
-    const nextScale = clamp(scale.x * (currentDist / startDist), 0.1, 4);
-    item.scale = { x: nextScale, y: nextScale };
+    const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
+    const projX = vector.x * xAxis.x + vector.y * xAxis.y;
+    const projY = vector.x * yAxis.x + vector.y * yAxis.y;
+    const ratioX = getScaleRatio(projX, startProjX);
+    const ratioY = getScaleRatio(projY, startProjY);
+    item.scale = {
+      x: scale.x * ratioX,
+      y: scale.y * ratioY
+    };
   } else if (mode === "scaleX") {
     const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
     const proj = vector.x * xAxis.x + vector.y * xAxis.y;
-    const ratio = Math.abs(startProjX) < 0.001 ? 1 : proj / startProjX;
-    item.scale = { x: clamp(scale.x * ratio, 0.1, 4), y: scale.y };
+    const ratio = getScaleRatio(proj, startProjX);
+    item.scale = { x: scale.x * ratio, y: scale.y };
   } else if (mode === "scaleY") {
     const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
     const proj = vector.x * yAxis.x + vector.y * yAxis.y;
-    const ratio = Math.abs(startProjY) < 0.001 ? 1 : proj / startProjY;
-    item.scale = { x: scale.x, y: clamp(scale.y * ratio, 0.1, 4) };
+    const ratio = getScaleRatio(proj, startProjY);
+    item.scale = { x: scale.x, y: scale.y * ratio };
   }
 
   if (debugState.snapToPixel) {
@@ -2569,20 +2582,25 @@ function onEditPointerMove(event) {
     const angle = Math.atan2(point.y - pivot.y, point.x - pivot.x);
     instance.rotation = rotation + (angle - startAngle) * (180 / Math.PI);
   } else if (mode === "scale") {
-    const startDist = Math.hypot(startPoint.x - pivot.x, startPoint.y - pivot.y) || 1;
-    const currentDist = Math.hypot(point.x - pivot.x, point.y - pivot.y);
-    const nextScale = clamp(scale.x * (currentDist / startDist), 0.1, 4);
-    instance.scale = { x: nextScale, y: nextScale };
+    const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
+    const projX = vector.x * xAxis.x + vector.y * xAxis.y;
+    const projY = vector.x * yAxis.x + vector.y * yAxis.y;
+    const ratioX = getScaleRatio(projX, startProjX);
+    const ratioY = getScaleRatio(projY, startProjY);
+    instance.scale = {
+      x: scale.x * ratioX,
+      y: scale.y * ratioY
+    };
   } else if (mode === "scaleX") {
     const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
     const proj = vector.x * xAxis.x + vector.y * xAxis.y;
-    const ratio = Math.abs(startProjX) < 0.001 ? 1 : proj / startProjX;
-    instance.scale = { x: clamp(scale.x * ratio, 0.1, 4), y: scale.y };
+    const ratio = getScaleRatio(proj, startProjX);
+    instance.scale = { x: scale.x * ratio, y: scale.y };
   } else if (mode === "scaleY") {
     const vector = { x: point.x - pivot.x, y: point.y - pivot.y };
     const proj = vector.x * yAxis.x + vector.y * yAxis.y;
-    const ratio = Math.abs(startProjY) < 0.001 ? 1 : proj / startProjY;
-    instance.scale = { x: scale.x, y: clamp(scale.y * ratio, 0.1, 4) };
+    const ratio = getScaleRatio(proj, startProjY);
+    instance.scale = { x: scale.x, y: scale.y * ratio };
   }
   editState.dirty = true;
   updateTrashHover(event.clientX, event.clientY);

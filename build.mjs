@@ -22,7 +22,9 @@ await copyDir(path.join(rootDir, "assets"), path.join(buildDir, "assets"), {
 await copyDir(path.join(rootDir, "src"), path.join(buildDir, "src"));
 
 if (mode === "prod") {
-  await minifyHtmlFile(path.join(rootDir, "index.html"), path.join(buildDir, "index.html"));
+  await minifyHtmlFile(path.join(rootDir, "index.html"), path.join(buildDir, "index.html"), {
+    stripDebug: true
+  });
   await minifyCssFile(path.join(rootDir, "styles.css"), path.join(buildDir, "styles.css"));
   await minifyJsTree(path.join(buildDir, "src"));
 } else {
@@ -53,15 +55,20 @@ async function copyDir(src, dest, options = {}) {
   }
 }
 
-async function minifyHtmlFile(src, dest) {
+async function minifyHtmlFile(src, dest, options = {}) {
   const html = await fs.readFile(src, "utf8");
-  const output = await minifyHtml(html, {
+  const prepared = options.stripDebug ? stripDebugMarkup(html) : html;
+  const output = await minifyHtml(prepared, {
     collapseWhitespace: true,
     removeComments: true,
     minifyCSS: true,
     minifyJS: true
   });
   await fs.writeFile(dest, output, "utf8");
+}
+
+function stripDebugMarkup(html) {
+  return html.replace(/<!-- DEBUG-START -->[\s\S]*?<!-- DEBUG-END -->/g, "");
 }
 
 async function minifyCssFile(src, dest) {
