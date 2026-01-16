@@ -304,7 +304,7 @@ export class Renderer {
 
     ctx.save();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(70, 120, 255, 0.85)";
+    ctx.strokeStyle = "rgba(47, 38, 45, 0.85)";
     ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
     ctx.beginPath();
     ctx.moveTo(topLeft.x, topLeft.y);
@@ -320,7 +320,7 @@ export class Renderer {
     ctx.moveTo(pivotPoint.x, pivotPoint.y - 6);
     ctx.lineTo(pivotPoint.x, pivotPoint.y + 6);
     ctx.stroke();
-    ctx.fillStyle = "rgba(255, 92, 92, 0.95)";
+    ctx.fillStyle = "rgba(255, 95, 134, 0.95)";
     ctx.beginPath();
     ctx.arc(pivotPoint.x, pivotPoint.y, 4, 0, Math.PI * 2);
     ctx.fill();

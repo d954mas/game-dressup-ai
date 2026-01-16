@@ -3,19 +3,21 @@
 ## Global Art Style
 
 - 2D illustration
-- cute, cozy, child-friendly
-- marshmallow-like character
-- soft rounded shapes
+- creepy-cute, child-friendly
+- jutik-style creature (doll/monster vibe)
+- soft rounded shapes with slight asymmetry
 - thick smooth outlines
-- flat pastel colors
+- flat colors, muted pastels with bold accents
 - minimal soft shading allowed
+- stitched/patchwork details, mismatched features, quirky teeth/eyes
 - no gradients
 - no textures or noise
 - no realism
+- no gore, no horror realism
 - no lighting effects
 - no shadows
 
-Target audience: girls 7–12
+Target audience: kids 8-14 (gender-neutral)
 
 ---
 
@@ -50,7 +52,7 @@ Only draw what belongs to that layer.
 
 - Items centered horizontally
 - Vertical placement slightly below center
-- Designed to fit a marshmallow body
+- Designed to fit the base jutik body
 - Consistent positioning across items
 
 ---
@@ -93,6 +95,7 @@ Generate **9 variants in a single image**, arranged in a 3×3 grid:
 - No accessories mixed with clothing
 - No shadows
 - No text
+- No gore, blood, or scary realism
 
 ---
 

@@ -30,6 +30,7 @@ const battleUnlocks = document.getElementById("battle-unlocks");
 const tutorialHint = document.getElementById("tutorial-hint");
 const tutorialBubble = tutorialHint.querySelector(".tutorial-bubble");
 const rateCard = document.querySelector(".rate-card");
+const emptyHint = document.getElementById("empty-hint");
 const debugToggle = document.getElementById("debug-toggle");
 const debugPanel = document.getElementById("debug-panel");
 const debugEnable = document.getElementById("debug-enable");
@@ -246,10 +247,14 @@ function buildDefaultEquipped(unlocked) {
   const equipped = {};
   for (const category of config.categories) {
     const pool = items.filter((item) => item.category === category.id);
+    const noneItem = pool.find((item) => item.id === category.noneItemId);
+    if (noneItem) {
+      equipped[category.id] = noneItem.id;
+      continue;
+    }
     const unlockedItems = pool.filter((item) => unlocked.has(item.id));
-    const preferred = unlockedItems.find((item) => item.id !== category.noneItemId);
-    const fallback = pool.find((item) => item.id === category.noneItemId) || pool[0];
-    equipped[category.id] = (preferred || fallback)?.id || null;
+    const preferred = unlockedItems[0] || pool[0];
+    equipped[category.id] = preferred?.id || null;
   }
   return equipped;
 }
@@ -477,6 +482,9 @@ function renderItemGrid(categoryId) {
   const pool = items
     .filter((item) => item.category === categoryId)
     .sort((a, b) => (a.unlock?.likes ?? 0) - (b.unlock?.likes ?? 0));
+  const shouldHintDrag =
+    !state.tutorialSeen && state.tutorialStep === "select" && !isBackgroundCategory(categoryId);
+  let hintCount = 0;
 
   for (const item of pool) {
     const button = document.createElement("button");
@@ -494,12 +502,18 @@ function renderItemGrid(categoryId) {
     const isUnlocked = state.unlocked.has(item.id);
     const isActive = isItemEquipped(category, item.id);
     const isNew = isUnlocked && !state.usedItems.has(item.id) && item.id !== category.noneItemId;
+    const shouldDragHint =
+      shouldHintDrag && isUnlocked && item.id !== category.noneItemId && hintCount < 3;
 
     if (isActive) {
       button.classList.add("is-active");
     }
     if (isNew) {
       button.classList.add("is-new");
+    }
+    if (shouldDragHint) {
+      button.classList.add("is-drag-hint");
+      hintCount += 1;
     }
     if (!isUnlocked) {
       button.classList.add("is-locked");
@@ -739,6 +753,7 @@ function rerenderScene() {
   if (layerList && !layerList.classList.contains("is-hidden")) {
     renderLayerList();
   }
+  updateEmptyHint();
 }
 
 function queueRender() {
@@ -844,6 +859,16 @@ function matchesTags(itemTags, themeTags) {
   return itemTags.some((tag) => themeTags.includes(tag));
 }
 
+function updateEmptyHint() {
+  if (!emptyHint) {
+    return;
+  }
+  const instances = Object.values(state.instances || {});
+  const hasParts = instances.some((instance) => instance.categoryId !== "background");
+  emptyHint.classList.toggle("is-hidden", hasParts);
+  document.body.classList.toggle("is-empty", !hasParts);
+}
+
 function unlockItems() {
   const newlyUnlocked = [];
   for (const item of items) {
@@ -884,6 +909,7 @@ function updateUI() {
   renderColorPalette(state.selectedCategory);
   updateUnlockProgress();
   updateRateAvailability();
+  updateEmptyHint();
 }
 
 function pickThemeById(themeId) {
@@ -1287,11 +1313,11 @@ function completeTutorial() {
 
 function updateTutorialContent() {
   if (state.tutorialStep === "rate") {
-    tutorialBubble.textContent = "Press Rate to get likes!";
+    tutorialBubble.textContent = "Tap Rate to get likes!";
     tutorialHint.dataset.pos = "top";
     return;
   }
-  tutorialBubble.textContent = "Pick any item to start!";
+  tutorialBubble.textContent = "Drag parts to the board.";
   tutorialHint.dataset.pos = "bottom";
 }
 
@@ -1324,8 +1350,8 @@ function maybeShowTutorial() {
 function initDragScroll() {
   const scrollables = [categoryBar, colorPalette, itemGrid, unlockedList, nextUnlocks, rateCard].filter(Boolean);
   scrollables.forEach((element) => enableDragScroll(element));
-  enableWheelScroll(categoryBar, "horizontal");
-  enableWheelScroll(colorPalette, "horizontal");
+  enableWheelScroll(categoryBar, "auto");
+  enableWheelScroll(colorPalette, "auto");
   enableWheelScroll(unlockedList, "horizontal");
   enableWheelScroll(nextUnlocks, "horizontal");
 }
@@ -1412,6 +1438,16 @@ function enableWheelScroll(element, axis = "vertical") {
         const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
         element.scrollLeft += delta;
         event.preventDefault();
+        return;
+      }
+      if (axis === "auto") {
+        const canScrollX = element.scrollWidth > element.clientWidth;
+        const canScrollY = element.scrollHeight > element.clientHeight;
+        if (canScrollX && !canScrollY) {
+          const delta = Math.abs(event.deltaY) > Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+          element.scrollLeft += delta;
+          event.preventDefault();
+        }
       }
     },
     { passive: false }

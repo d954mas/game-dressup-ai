@@ -18,6 +18,12 @@
           <span class="sr-only">Likes</span>
           <span class="like-text">0</span>
         </div>
+        <div id="empty-hint" class="empty-hint is-hidden" aria-hidden="true">
+          <div class="empty-hint-card">
+            <span class="empty-hint-icon" aria-hidden="true"></span>
+            <span class="empty-hint-text">Drag parts here</span>
+          </div>
+        </div>
         <div class="layer-toggle-wrap">
           <button id="layer-step-up" type="button" aria-label="Bring forward" class="layer-step-btn"></button>
           <button id="layer-step-down" type="button" aria-label="Send backward" class="layer-step-btn"></button>
@@ -170,7 +176,7 @@
     </div>
     <div id="confetti-layer" aria-hidden="true"></div>
     <div id="tutorial-hint" class="tutorial-hint is-hidden" aria-live="polite">
-      <div class="tutorial-bubble">Pick an item to dress up!</div>
+      <div class="tutorial-bubble">Drag parts onto the board.</div>
     </div>
     <script type="module" src="src/main.js"></script>
   </body>
